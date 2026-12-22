@@ -101,7 +101,9 @@ A menu: use the ones the story needs; put the strongest at the peak.
 
 ## 10. Engine
 
-This style ships no source: build the picture from the rendering model in section 2. Draw each figure as a head circle and lines on a canvas with round caps and a marker stroke made of a polyline with small noise on width and position; use a stroke dash offset (or progressive polyline reveal) for the draw-on effect and reveal at the pace of the narration. Pose changes are stored as joint-angle sets and switched on twos or threes. Jump cuts are the harder tool here: a scene is a list of drawables with in and out times. The marker colour patches are polygons filled with a scribble-hatching pattern. Smudge-wipe is a mask grown across an area. A first test: a stick figure, one prop, a deadpan line, a cut to ten copies of the figure, and a blank page.
+The base `stick-explainer` ships demo source. After the treatment is written, run `sh <skill base>/scripts/setup.sh demo stick-explainer`, read the base's `DEMO.md` and `demo/`, and build on that engine. This style changes the base engine as follows; everything not listed stays as the base does it.
+
+Draw each figure as a head circle and lines on a canvas with round caps and a marker stroke made of a polyline with small noise on width and position; use a stroke dash offset (or progressive polyline reveal) for the draw-on effect and reveal at the pace of the narration. Pose changes are stored as joint-angle sets and switched on twos or threes. Jump cuts are the harder tool here: a scene is a list of drawables with in and out times. The marker colour patches are polygons filled with a scribble-hatching pattern. Smudge-wipe is a mask grown across an area. A first test: a stick figure, one prop, a deadpan line, a cut to ten copies of the figure, and a blank page.
 
 ## 11. Variation space
 

@@ -11,3 +11,4 @@
 | 8 Native moves | Panel and gutter travel | Last-panel punchline, border gag, giant onomatopoeia, silent panel | Comedy |
 | 12 Ritme lelucon | — | Panel count equals gag gear, one punchline per page | New |
 | 13 Suara narator | — | Brisk caption narrator | New |
+| 10 Engine / pictures | Characters and backgrounds made with an image generator (needs `image-generation`) | Unchanged: still generated, `needs` kept; only panel layout, balloons, type, shake and flash are code | A code-drawn stand-in for the characters would break the base's rule |

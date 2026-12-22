@@ -101,7 +101,9 @@ A menu: use the ones the story needs; put the strongest at the peak.
 
 ## 10. Engine
 
-This style ships no source: build the picture from the rendering model in section 2. Make a paper texture once (value noise at three scales plus fibres), and draw each page as strokes: for every line, make a ribbon with a hand wobble and varying width, then deposit colour only where the paper tooth is above a threshold that falls with pressure, so light strokes are speckled and heavy ones nearly solid. Fill areas with zig-zag hatching that overshoots the outline. Re-render the strokes 4–6 times a second with a small random offset for the boil. Handwritten text is a font with a jitter filter or a stroke-by-stroke draw-on. Page turns are a texture-mapped quad bending around a vertical axis with a shadow gradient. A first test: one page with a round character, a spilled colour, a handwritten line and a page turn.
+The base `crayon-book` ships demo source. After the treatment is written, run `sh <skill base>/scripts/setup.sh demo crayon-book`, read the base's `DEMO.md` and `demo/`, and build on that engine. This style changes the base engine as follows; everything not listed stays as the base does it.
+
+Make a paper texture once (value noise at three scales plus fibres), and draw each page as strokes: for every line, make a ribbon with a hand wobble and varying width, then deposit colour only where the paper tooth is above a threshold that falls with pressure, so light strokes are speckled and heavy ones nearly solid. Fill areas with zig-zag hatching that overshoots the outline. Re-render the strokes 4–6 times a second with a small random offset for the boil. Handwritten text is a font with a jitter filter or a stroke-by-stroke draw-on. Page turns are a texture-mapped quad bending around a vertical axis with a shadow gradient. A first test: one page with a round character, a spilled colour, a handwritten line and a page turn.
 
 ## 11. Variation space
 

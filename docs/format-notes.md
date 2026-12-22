@@ -1,6 +1,6 @@
 # Format notes: lemo-opuscar (library commit 439b98a)
 
-Library installed at `LIB=/c/Users/Denson/lemo-opuscar` (via setup.sh, no `deps`).
+Library installed at `LIB=~/lemo-opuscar` (via setup.sh, no `deps`).
 
 ## VERDICT: custom styles CAN be loaded from outside the library. Not blocked.
 

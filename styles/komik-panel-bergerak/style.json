@@ -8,5 +8,8 @@
   "library_version": "439b98a",
   "created": "2026-12-22",
   "line": "A loud colour comic page that plays itself: panels slam in on the beat, balloons pop, giant sound words hit, and the last panel is the punchline.",
-  "line_cn": ""
+  "line_cn": "",
+  "needs": [
+    "image-generation"
+  ]
 }
