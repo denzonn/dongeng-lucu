@@ -102,7 +102,7 @@ A menu: use the ones the story needs; put the strongest at the peak.
 
 ## 10. Engine
 
-No demo files yet. Build with the Shadow Puppet engine in the library (`$LIB/styles/shadow-puppet/demo/`: `carve.js` for piece sprites and perforation, `gl.js` for the lamp-times-transmission compositor, `stage.js` for the frame and plaques, plus the jointed rig with IK). Make three changes: one warm lamp instead of several, near-black solid hide with bright perforations, and **stepped** puppet poses. A first test: carve Semar-like and a thin foil with perforated crowns, press them on the kelir, and make one rod slip on a gong hit.
+The library ships no demo source for shadow-puppet, so there is nothing to copy: build the picture from the rendering model in section 2. Draw a **lit kelir** (warm radial lamp gradient, weave and vignette), then a separate hide layer that starts transparent: fill each puppet piece near-black, cut perforations with `destination-out`, and composite the layer over the kelir so holes show the lamp. Keep one lamp with a slight flicker. Differences from the full Shadow Puppet model: one warm lamp instead of several, near-black solid hide with bright perforations instead of many dyes, and **stepped** puppet poses (8–12 per second) while camera and lamp run at 24 fps. Rods are thin dark lines; the gunungan is a separate leaf-shaped piece swept across for scene changes. A first test: carve a Semar-like figure and a thin foil with perforated crowns, press them on the kelir, and make one rod slip on a gong hit.
 
 ## 11. Variation space
 
