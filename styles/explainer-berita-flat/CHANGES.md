@@ -16,7 +16,9 @@ Base choice: news-package, because it is code-drawn (no image generator, so no `
 | 6 Camera | Map long take | Split, whip, push into a half, pan across the seam | Comparison grammar |
 | 7 Sound | Package stings | Sparse bed, chip ticks, whooshes, gag hits | Comedy |
 | 8 Native moves | Rundown, price board, spec card | Reality vs expectation, fake data call-out, odd one out | Comedy |
-| 9 Pitfalls | Source accuracy | Parody/fiction rule, sensitive themes, checklist failures as rules | Safety and bugs |
+| 9 Pitfalls | Source accuracy | Invented-topics-only rule (no real institution, place-specific case or current event, even with a PARODI chip), chip minimum sizes, sensitive themes, checklist failures as rules | Safety and bugs |
 | 10 Engine | Base demo engine | Same engine, package shrunk to chips and title, vertical, split compositor | Honest engine notes |
 | 12 Ritme lelucon | — | Claim, evidence, pause, verdict; hold split 1.5 s | New |
 | 13 Suara narator | — | Calm, wry, deadpan | New |
+
+Note: the thumbnail's own subject (a real prison case) is exactly what this style must NOT be used for; only the look is borrowed.

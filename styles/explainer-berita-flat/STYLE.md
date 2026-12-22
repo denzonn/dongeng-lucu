@@ -10,9 +10,9 @@ Default size: 1080×1920.
 
 The frame is **a graphics desk, not a drawing**. Every shot is built from a few flat shapes (a room, a sofa, a bunk bed, a screen) plus **explainer furniture**: a title block, a label chip, a counter, a call-out arrow, a split line. The joke is the **gap between the calm package and the absurd content**: a serious infographic treatment of a silly question.
 
-The signature shot is the **split screen**: one frame, two worlds, a hard seam: vertical or diagonal on a wide frame, **horizontal (top and bottom halves) on a 1080×1920 frame**, because side-by-side halves would be only 540 px wide. Left is the cold, crowded, plain version (dark teal, rows of identical heads); right is the warm, roomy, glamorous version (orange, a sofa, a green screen). The narrator compares them as if filing a report.
+The signature shot is the **split screen**: one frame, two worlds, a hard seam: vertical or diagonal on a wide frame, **horizontal (top and bottom halves) on a 1080×1920 frame**, because side-by-side halves would be only 540 px wide. One half is the cold, crowded, plain version (dark teal, rows of identical heads); the other is the warm, roomy, glamorous version (orange, a sofa, a green screen). On a 1080×1920 frame the halves are top and bottom (the thumbnail's left and right). The narrator compares them as if filing a report.
 
-**This style imitates the look of news explainers, so it is for fiction or clearly labelled parody.** Every film carries a small PARODI or FIKSI chip.
+**This style imitates the look of news explainers, so it is for invented, everyday subjects (a cat, a warung, a fictional village, a household object).** Never a real institution, a real place-specific case or a current news event, even with a parody chip. Every film carries a clearly readable PARODI or FIKSI chip.
 
 Not a real news bulletin (no anchor, no studio set, no broadcaster idents; see the base for the package system, here shrunk to chips and a title), not a slideshow (every shot has a slide, a count or a split move), not a hand-drawn doodle (shapes are geometric and gradients are soft, not scribbled), not a cinematic render (no depth of field, no 3D).
 
@@ -45,7 +45,7 @@ Not a real news bulletin (no anchor, no studio set, no broadcaster idents; see t
 
 - **Flat motion**: shapes slide, scale and rotate as whole pieces with ease-out; no squash-and-stretch except a small pop on a chip.
 - **Whip slide**: the old shot is pushed off by a horizontal or vertical slide of 0.25–0.35 s with a motion streak; the new shot's first frame already has content. No dissolves.
-- **Split open**: the seam draws from the centre outward (0.3 s) and the two halves slide in from opposite sides; each half **settles fully inside its area**. A half never shows its content clipped by the frame edge or the seam.
+- **Split open**: the seam draws from the centre outward (0.3 s) and the two halves may enter together **only as a setup frame** (both rooms visible, nothing yet revealed); each half **settles fully inside its area**. A half never shows its content clipped by the frame edge or the seam.
 - **Crowd**: identical heads bob in a staggered cycle (±4 px, 1–2 Hz); one head does something different, and that is the gag.
 - **Chips** pop in with a short overshoot (6–8 frames). **Call-outs** draw their leader line first, then the label.
 - **Camera**: slow push (≤ 8 %) or a pan between the two halves; never drifting during a title.
@@ -90,7 +90,7 @@ A menu: use what the topic needs; put the strongest at the peak.
 
 ## 9. Pitfalls of the medium
 
-- **Looks like real news and misinforms** → this style is for fiction or clearly labelled parody. Never present an invented claim about a real person, institution or case as fact; never use a real person's name, face or logo; keep a small PARODI / FIKSI chip in the frame for the whole film, never covered.
+- **Looks like real news and misinforms** → topics, places and institutions are invented or everyday (a cat, a warung, a fictional village). Never name or depict a real institution, a real place-specific case or a current news event, even with a parody chip: the chip does not make an invented claim about a real thing acceptable. Never use a real person's name, face or logo. Keep a PARODI / FIKSI chip in the frame for the whole film, never covered, with text ≥ 34 px (chip ≥ 80 px high) and any footnote such as "*karangan sendiri" ≥ 24 px on a 1080-wide frame.
 - **Sensitive themes**: keep religion, ethnicity, politics, violence and punishment safe for public and children's viewing; mock a situation or an object, never a belief or a group. No blood, no cruelty; crowded rooms are funny, a real prison or real victims are not the target.
 - Title letters or words appear whole or strictly left to right; never half-typed at a cut; complete ≥ 1.0 s before the shot changes.
 - Label chips cover faces or data → give each chip its own zone beside the subject.
@@ -113,7 +113,7 @@ A menu: use what the topic needs; put the strongest at the peak.
 
 The base `news-package` ships demo source. After the treatment is written, run `sh <skill base>/scripts/setup.sh demo news-package`, read the base's `DEMO.md` and `demo/`, and build on that engine. This style changes the base engine as follows; everything not listed stays as the base does it.
 
-Everything is code-drawn in one Canvas 2D page (no image generator needed). Change from the base: the package layer (strap, rundown, source line, channel bug) shrinks to a **label chip, a title block, a counter plate and a PARODI chip**; the frame is **vertical** (laid out from `innerWidth` × `innerHeight`); a **split-screen compositor** draws two rooms into two clipped regions that share one seam; rooms are drawn from flat shapes with gradient fills and one shared vignette; crowds are a seeded repeat of one head-and-body function with a staggered bob; whip slides are a transform of the whole frame with a streak overlay. Burned-in subtitles stay (the base ships them as a separate `.srt`). A first test: one split screen with a crowd on the left and a sofa and TV on the right, one chip, one title, one counter.
+Everything is code-drawn in one Canvas 2D page (no image generator needed). Change from the base: the package layer (strap, rundown, source line, channel bug) shrinks to a **label chip, a title block, a counter plate and a PARODI chip**; the frame is **vertical** (laid out from `innerWidth` × `innerHeight`); a **split-screen compositor** draws two rooms into two clipped regions that share one seam; rooms are drawn from flat shapes with gradient fills and one shared vignette; crowds are a seeded repeat of one head-and-body function with a staggered bob; whip slides are a transform of the whole frame with a streak overlay. Burned-in subtitles are added (the base ships subtitles as a separate `.srt`). A first test: one split screen with a crowd in one half and a sofa and TV in the other, one chip, one title, one counter.
 
 ## 11. Variation space
 
@@ -127,7 +127,7 @@ You decide the topic, the cast, the structure, the opening, the ending and the p
 
 - **Setup, pause, punchline.** Claim (the question), evidence (data and the split), a one-beat pause (the seam holds, the bed stops), then the deadpan verdict.
 - **Rule of three.** Three call-outs or counters of the same shape; the third breaks it.
-- **Expectation first.** Show the glamorous half before the plain one, or the reverse, but never both at the same instant of the reveal.
+- **Expectation first.** Both halves may enter together as a setup frame, but the *reveal* (the punchline half's gag) comes after a pause, never on the same beat as the entry; show the glamorous half's payoff before the plain one's, or the reverse.
 - **The comparison is the joke.** Hold the split ≥ 1.5 s so the eye can travel between halves.
 - **Callbacks.** A chip or number from the opening returns, changed, in the verdict.
 - **One punchline per beat**; the last one is the heaviest.
