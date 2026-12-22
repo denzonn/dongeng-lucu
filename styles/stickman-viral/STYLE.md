@@ -90,6 +90,9 @@ A menu: use what the story needs; put the strongest at the peak.
 - Stickman clipped by the frame edge → keep a 60 px margin unless entering or leaving; at most 4 stickmen overlapping (crowds are a repeated row).
 - Hero too small, frames empty → the hero is ≥ 40 % of frame height (≈ 800 px); pests and swarm members read at ≥ 80 px, never as specks.
 - Floating or sinking things → a shadow or floor band under every figure; a prop that falls starts resting, lands on the floor line and stays; it never drops through the floor band.
+- A held prop stays attached to the hand joint for the whole action (draw it inside the figure's own transform, so squash never detaches it); only a deliberate throw or drop detaches it. A broken piece travels or lies on the floor; it never hovers.
+- Continuity: an accessory's colour and presence are constant across scenes (one cap colour, worn in every shot, in bed too) unless the gag is the change; a scene colour never matches the accessory.
+- Free-floating dots or particles that belong to no action → remove or attach to the action.
 - Accessories (visor, glasses) crossing the eyes or mouth; bumps covering an eye → keep them clear of the face.
 - Sound and impact on different frames → one event time for flash and sound (±2 frames).
 - Stretch past 2.5×, slam entering above 1.3×, or line thinning on zoom → cap the stretch, start slams ≤ 1.3×, stroke at constant screen width.
