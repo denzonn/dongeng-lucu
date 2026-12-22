@@ -11,3 +11,8 @@
 | 8 Native moves | — | Figure steps off frame, pattern comment, understated decree, chip and moss gag | Dry humour |
 | 12 Ritme lelucon | — | Humour arrives late, understatement | New |
 | 13 Suara narator | — | Solemn elder or temple guide | New |
+
+## Woodcut techniques: kept vs not kept
+
+- Kept: the carved-relief look (as stone relief), raking light across the surface, and repeated block-pattern fills (as batik motifs).
+- Not kept: ink-on-paper printing, print-like pose steps, the few-ink-colour palette, and paper grain; replaced by stone, wax-dyed cloth and sogan earth tones.

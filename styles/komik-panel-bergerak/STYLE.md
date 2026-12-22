@@ -41,11 +41,11 @@ Not a manga page (colour, left-to-right reading, no screentone), not an animated
 
 - **Panels pop in on the beat**: scale from 0.85 to 1.0 with a one-frame overshoot and a short shake, or slide in from one side with a hard stop. No fades.
 - **Figures hold poses** and change by **swap**: a new expression, a new arm position; 3–6 swaps per second only when action requires it.
-- **Impact**: a hard shake of the panel or the whole page (3–6 frames, 6–14 px, decaying), a **flash frame** of white or the accent colour, and the onomatopoeia **slams** in at 140 % and settles to 100 %.
+- **Impact**: a hard shake of the panel or the whole page (3–6 frames, 6–14 px, decaying), a **flash frame** of white or the accent colour (never more than 3 flashes per second), and the onomatopoeia **slams** in at 140 % and settles to 100 %.
 - **Zoom to an expression**: a snap push (4–8 frames) into a face, held, often with a jittering outline.
 - **Speed lines** streak across a panel while the camera is static to carry a fast action.
 - **Beats and holds**: hold the last panel ≥ 1.2 s so the punchline can be read; a quiet panel holds 0.6–1.0 s.
-- Never moves: the page paper, the gutters' alignment (except for a deliberate break).
+- Never drifts: the page paper, the gutters' alignment (except for a deliberate break).
 
 ## 6. Camera grammar
 

@@ -97,7 +97,7 @@ A menu: use the ones the story needs; put the strongest at the peak.
 - Camera glides like a drone → step it like everything else, or carry the whole diorama.
 - Jokes land on top of each other → one punchline per beat, with its pause (section 12).
 - Sensitive themes: keep religion, ethnicity, politics, violence and punishment safe for public and children's viewing. Slapstick falls hurt paper, not people: no blood, no cruelty, no real suffering; do not mock a belief or a group, or show sacred figures as a gag.
-- Beds leaking into a silence → hard-cut them.
+- Music bed bleeding into a deliberate silence → cut it dead on the frame, no fade.
 
 ## 10. Engine
 

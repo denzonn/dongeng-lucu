@@ -95,7 +95,7 @@ A menu: use the ones the story needs; put the strongest at the peak.
 - Narrator acts the joke → keep a flat deadpan; let the drawing be absurd.
 - Pace too even → vary: slow still, fast cuts, then a final-second hit.
 - No punchline at the end → put the twist in the last 1–2 s, not before.
-- Jokes land on top of each other → one punchline per beat, with its pause (section 12).
+- Gags stacked on one beat → give each punchline its own beat and pause (section 12).
 - Sensitive themes: keep religion, ethnicity, politics, violence and punishment safe for public and children's viewing. Stick-figure violence must stay cartoon-light: no death, no gore, no humiliating a group; do not caricature faiths or bodies.
 - Confusing with the library's explainer style → do not use continuous joined-hand curves and a single accent logic as the structure; keep the tale and the gag first.
 

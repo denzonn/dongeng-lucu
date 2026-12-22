@@ -8,7 +8,7 @@ Default size: 1080×1920.
 
 ## 1. Essence, and what it is not
 
-A **book that is read aloud**. Each scene is a double-height page of off-white paper drawn in crayon and coloured pencil, with a **big handwritten line of text** at the top or bottom. The page is turned (or flipped up like a calendar) to move on. The voice is a parent at bedtime: slow, warm, a little theatrical. Humour is **gentle**: the picture contradicts the sentence, a background animal does something silly, a child-logic detail is treated as fact ("The giant was so tall that he needed two hats, one for each side of his head").
+A **book that is read aloud**. Each scene is a double-height page of off-white paper drawn in crayon and coloured pencil, with a **big handwritten line of text** at the top or bottom. The page is turned (or flipped up like a calendar) to move on. The voice is a parent at bedtime: slow, warm, a little theatrical. Humour is **gentle**: the picture contradicts the sentence, a background animal does something silly, a child-logic detail is treated as fact (the narrator states an absurd detail with total calm, as plain fact).
 
 Not a polished children's app (the line is wobbly and the colouring escapes the outline), not a school whiteboard, not a live-drawing film: the pages are **already drawn**; the motion is small, boiling, and the page turns. Not sweet to the point of sugar: a kind tease is allowed, meanness is not.
 
