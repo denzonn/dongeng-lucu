@@ -12,7 +12,7 @@ Style video bercerita yang lucu. Mesin render dan alur kerja dipinjam dari skill
 1. Pastikan skill `lemo-opuscar` terpasang. Kalau belum, beri tahu pengguna:
    `claude plugin marketplace add lemomo-ai/lemo-opuscar` lalu `claude plugin install lemo-opuscar@lemolab`.
 2. Jalankan `setup.sh` milik lemo-opuscar (ikuti skill-nya). Laporkan yang kurang: Node 20+, ffmpeg 7+, Python 3.11+.
-3. Minta pengguna menjalankan sekali: `python install.py` di folder plugin ini. Ini menyalin `styles/` ke `~/lemo-my-styles/` dan menambah baris di `~/lemo-my-styles/README.md`, sehingga lemo-opuscar menganggapnya style milik pengguna.
+3. Minta pengguna menjalankan sekali `python install.py` dari folder repo dongeng-lucu, lalu restart Claude Code. Ini menyalin `styles/` ke `~/lemo-my-styles/` (plus baris di `~/lemo-my-styles/README.md`, sehingga lemo-opuscar menganggapnya style milik pengguna) dan skill ini ke `~/.claude/skills/dongeng-lucu/`.
 
 ## 2. Alur
 

@@ -1,9 +1,9 @@
 """Cek plugin dongeng-lucu: python check.py -> 'OK <n> styles' (exit 0) atau 'MISSING <slug>: <bagian>' (exit 1)."""
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-LIB = Path("C:/Users/Denson/lemo-opuscar/styles")
+LIB = Path(os.environ.get("LEMO_LIB") or Path.home() / "lemo-opuscar" / "styles")
 REQUIRED = [
     "## 1. Essence, and what it is not", "## 2. Materials & rendering", "## 3. Colour logic",
     "## 4. Type & subtitles", "## 5. Motion quality", "## 6. Camera grammar", "## 7. Sound palette",
@@ -30,7 +30,7 @@ def missing(slug: str) -> list[str]:
         out += [f"style.json key {k}" for k in JSON_KEYS if k not in data]
         if data.get("slug") != slug:
             out.append("style.json slug != folder name")
-        if (LIB / slug).is_dir():
+        if LIB.is_dir() and (LIB / slug).is_dir():
             out.append("slug collides with library style")
     except (OSError, ValueError) as e:
         out.append(f"style.json invalid ({e.__class__.__name__})")
@@ -45,7 +45,7 @@ def plugin_errors() -> list[str]:
         errs.append(f"plugin.json invalid ({e.__class__.__name__})")
     try:
         t = (ROOT / "skills/dongeng-lucu/SKILL.md").read_text(encoding="utf-8")
-        m = re.match(r"---\n(.*?)\n---", t, re.S)
+        m = re.match(r"---\r?\n(.*?)\r?\n---", t, re.S)
         fm = m.group(1) if m else ""
         if not re.search(r"^name:\s*dongeng-lucu\s*$", fm, re.M):
             errs.append("SKILL.md frontmatter name: dongeng-lucu")
@@ -58,6 +58,8 @@ def plugin_errors() -> list[str]:
 
 if __name__ == "__main__":
     assert missing("tidak-ada"), "folder tak ada harus gagal"
+    if not LIB.is_dir():
+        print(f"NOTE: library {LIB} not found, collision check skipped")
     bad = [f"MISSING plugin: {e}" for e in plugin_errors()]
     slugs = sorted(p.name for p in (ROOT / "styles").glob("*") if p.is_dir())
     if not slugs:

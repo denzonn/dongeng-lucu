@@ -1,32 +1,48 @@
-"""Salin styles/<slug>/ ke ~/lemo-my-styles/<slug>/ dan tambah satu baris README per style (tanpa duplikat).
-Pakai: python install.py [--dest DIR]"""
+"""Salin styles/<slug>/ ke ~/lemo-my-styles/ (+ satu baris README per style, tanpa duplikat) dan skill ke ~/.claude/skills/dongeng-lucu.
+Pakai: python install.py [--dest DIR] [--skills-dest DIR]"""
 import argparse, json, shutil
 from pathlib import Path
 
+ROOT = Path(__file__).parent
 HEAD = "# My styles\n\n| Name (EN) | Name (CN) | Slug | Base | What it is |\n|---|---|---|---|---|\n"
 
 
-def install(dest: Path) -> int:
-    dest.mkdir(parents=True, exist_ok=True)
-    readme = dest / "README.md"
-    text = readme.read_text(encoding="utf-8") if readme.exists() else HEAD
-    n = 0
-    for src in sorted((Path(__file__).parent / "styles").glob("*/")):
-        if not (src / "style.json").is_file():
-            continue
-        m = json.loads((src / "style.json").read_text(encoding="utf-8"))
-        shutil.copytree(src, dest / src.name, dirs_exist_ok=True)
-        n += 1
-        if f"| {src.name} |" not in text:
-            if not text.endswith("\n"):
-                text += "\n"
-            text += f"| {m['en']} | {m.get('cn', '—')} | {src.name} | {m['based_on']} | {m['line']} |\n"
-    readme.write_text(text, encoding="utf-8")
-    return n
+def cell(s) -> str:
+    return str(s).replace("|", "/").replace("\n", " ")
+
+
+def slugs_in(text: str) -> set[str]:
+    out = set()
+    for ln in text.splitlines():
+        c = [x.strip() for x in ln.strip().strip("|").split("|")]
+        if ln.lstrip().startswith("|") and len(c) >= 3:
+            out.add(c[2])
+    return out
+
+
+def install(dest: Path, skills_dest: Path) -> int:
+    srcs = [s for s in sorted((ROOT / "styles").glob("*/")) if (s / "style.json").is_file()]
+    if srcs:
+        dest.mkdir(parents=True, exist_ok=True)
+        readme = dest / "README.md"
+        text = readme.read_text(encoding="utf-8") if readme.exists() else HEAD
+        have = slugs_in(text)
+        for src in srcs:
+            m = json.loads((src / "style.json").read_text(encoding="utf-8"))
+            shutil.copytree(src, dest / src.name, dirs_exist_ok=True)
+            if src.name not in have:
+                if not text.endswith("\n"):
+                    text += "\n"
+                text += "| " + " | ".join(cell(x) for x in (m["en"], m.get("cn", "—"), src.name, m["based_on"], m["line"])) + " |\n"
+                have.add(src.name)
+        readme.write_text(text, encoding="utf-8")
+    shutil.copytree(ROOT / "skills" / "dongeng-lucu", skills_dest, dirs_exist_ok=True)
+    return len(srcs)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--dest", default=str(Path.home() / "lemo-my-styles"))
+    ap.add_argument("--skills-dest", default=str(Path.home() / ".claude" / "skills" / "dongeng-lucu"))
     a = ap.parse_args()
-    print(f"installed {install(Path(a.dest))} styles to {a.dest}")
+    print(f"installed {install(Path(a.dest), Path(a.skills_dest))} styles to {a.dest}, skill to {a.skills_dest}")
