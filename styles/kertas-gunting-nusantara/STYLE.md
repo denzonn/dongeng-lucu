@@ -35,7 +35,9 @@ Not shadow theatre (the paper is front-lit, opaque and coloured), not smooth vec
 
 - Subtitles are **cut-paper strips**: a white or cream scrap with slightly uneven corners, tape marks at the ends, text in a thick rounded sans or a handwritten marker face (OFL), 52–64 px, dark ink on the strip. Pop in with a one-step slide; hold ≥ max(1.8 s, speech + 0.6 s).
 - Keep strips inside the safe area (≥ 120 px from every edge, clear of phone UI).
-- **Titles and sound words** are letters cut one by one from coloured paper, slightly mismatched in size and tilt, slapped on in stop-motion steps.
+- **Titles and sound words** are letters cut one by one from coloured paper, slightly mismatched in size and tilt, slapped on in stop-motion steps. Letters land **left to right, in reading order**, 2–3 steps apart; a random order reads as a misspelling. The word is complete ≥ 1 s before the scene changes, and a cut or wipe never lands on a half-spelled word.
+- **Speech bubbles and name labels** are paper scraps with a small tail. They sit in a reserved band above the speaker's head, never over a face or a hand, and no effect (hearts, stars) is drawn on top of their text. One bubble per speaker at a time.
+- A caption strip belongs to one scene: it changes exactly on the wipe and a sentence is never split across two scenes.
 - A character's lines can sit on a strip of their own colour so the viewer knows who speaks.
 
 ## 5. Motion quality
@@ -94,6 +96,9 @@ A menu: use the ones the story needs; put the strongest at the peak.
 - Pieces merge in one blob → separate with drop shadows, a different colour or a layer gap.
 - Falls without weight → give pieces a small bounce and a clack on landing.
 - Too many tiny pieces → give each character one big shape idea and ≤ 7 pieces.
+- Crowded group shots → at most 4 puppets overlap in one frame; stagger them on two stage rows so every face stays fully visible; a group bigger than that becomes a lineup or a pile seen from the back, not a blob.
+- Puppets clipped by the frame edge or floating without ground → keep every puppet fully inside the frame (≥ 60 px) unless it is entering or leaving, and stand it on the stage layer with its shadow.
+- A gag prop (tape, a lost hat) that never leaves → it is removed, or it returns as a deliberate callback (section 12); it does not drift into unrelated scenes such as cast cards or the end card.
 - Camera glides like a drone → step it like everything else, or carry the whole diorama.
 - Jokes land on top of each other → one punchline per beat, with its pause (section 12).
 - Sensitive themes: keep religion, ethnicity, politics, violence and punishment safe for public and children's viewing. Slapstick falls hurt paper, not people: no blood, no cruelty, no real suffering; do not mock a belief or a group, or show sacred figures as a gag.
