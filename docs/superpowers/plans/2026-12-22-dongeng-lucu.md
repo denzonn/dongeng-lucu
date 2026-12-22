@@ -37,7 +37,7 @@
 **Interfaces:**
 - Produces: `docs/format-notes.md` memuat (a) daftar judul bagian STYLE.md persis dan urutannya, (b) cara library menemukan style milik pengguna (`~/lemo-my-styles/` atau cara lain), (c) cara skill lemo-opuscar dipanggil dengan style kustom. Task 2 dan semua task style memakainya.
 
-- [ ] **Step 1: Pasang library.** Jalankan `sh "C:/Users/Denson/.claude/plugins/synced/92b8fe8b-4f49-4822-86c7-f39b5b14a25f_3f245598-ee54-4ac0-b7da-81113b62a1b1/lemo-opuscar/skills/lemo-opuscar/scripts/setup.sh"`. Hasil yang benar: baris terakhir `LIB=<path>`, tanpa `✗`.
+- [ ] **Step 1: Pasang library.** Jalankan `sh "<skill base>/scripts/setup.sh"`. Hasil yang benar: baris terakhir `LIB=<path>`, tanpa `✗`.
 - [ ] **Step 2: Baca** `$LIB/AGENTS.md` (bagian Start, Treatment, "my styles"), `$LIB/DIRECTOR.md` §11, dan `STYLE.md` dari `shadow-puppetry` dan `1930s-rubber-hose` (lihat slug di `$LIB/styles/README.md`).
 - [ ] **Step 3: Tulis `docs/format-notes.md`** berisi tiga butir di atas, dengan kutipan judul bagian apa adanya. Hasil yang benar: ketiga butir terisi, tidak ada "TBD".
 - [ ] **Step 4: Jika library ternyata tidak punya cara memuat style dari luar,** tulis itu di notes dan hentikan, lalu tanyakan ke pengguna sebelum lanjut. Rancangan bergantung pada hal ini.
