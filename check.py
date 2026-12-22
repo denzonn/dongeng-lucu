@@ -60,6 +60,17 @@ if __name__ == "__main__":
     assert missing("tidak-ada"), "folder tak ada harus gagal"
     if not LIB.is_dir():
         print(f"NOTE: library {LIB} not found, collision check skipped")
+    else:
+        ens = {}
+        for j in LIB.glob("*/style.json"):
+            try:
+                ens[json.loads(j.read_text(encoding="utf-8")).get("en", "").lower()] = j.parent.name
+            except (OSError, ValueError):
+                pass
+        for j in (ROOT / "styles").glob("*/style.json"):
+            en = json.loads(j.read_text(encoding="utf-8")).get("en", "").lower()
+            if en and en in ens:
+                print(f"NOTE: {j.parent.name} en name equals library style {ens[en]}")
     bad = [f"MISSING plugin: {e}" for e in plugin_errors()]
     slugs = sorted(p.name for p in (ROOT / "styles").glob("*") if p.is_dir())
     if not slugs:

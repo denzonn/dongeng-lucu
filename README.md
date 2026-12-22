@@ -20,7 +20,7 @@ Butuh plugin lemo-opuscar, Node 20+, ffmpeg 7+, Python 3.11+:
     claude plugin install lemo-opuscar@lemolab
     python install.py
 
-Lalu restart Claude Code. `python install.py` menyalin style ke `~/lemo-my-styles` dan skill ke `~/.claude/skills/dongeng-lucu`.
+Lalu restart Claude Code. Folder yang sudah ada dilewati; `python install.py --force` menimpanya. `python install.py` menyalin style ke `~/lemo-my-styles` dan skill ke `~/.claude/skills/dongeng-lucu`.
 
 ## Contoh
 
