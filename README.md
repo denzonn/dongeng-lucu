@@ -10,6 +10,7 @@ Skill Claude untuk membuat video cerita lucu (cerita rakyat, serial episodik) de
 - `komik-panel-bergerak`: panel komik yang muncul di ketukan, efek suara tulisan.
 - `stick-figure-doodle`: tokoh stik coretan tangan, gag cepat.
 - `batik-relief-candi`: relief candi dan batik, humor kering dan khidmat.
+- `explainer-berita-flat`: parodi explainer berita flat, split screen kenyataan vs bayangan.
 - `acodaily`: segera (menunggu referensi).
 
 ## Pasang
@@ -26,4 +27,4 @@ Lalu restart Claude Code. Folder yang sudah ada dilewati; `python install.py --f
 
 > buat video cerita Malin Kundang pakai style wayang-bayangan-lucu
 
-Cek isi repo: `python check.py` (harus `OK 6 styles`).
+Cek isi repo: `python check.py` (harus `OK 7 styles`).

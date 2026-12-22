@@ -1,0 +1,12 @@
+{
+  "slug": "explainer-berita-flat",
+  "en": "Flat News Explainer",
+  "cn": "",
+  "based_on": "news-package",
+  "borrows": [],
+  "size": "1080x1920",
+  "library_version": "439b98a",
+  "created": "2026-12-23",
+  "line": "A flat-vector news explainer played for laughs: split-screen reality vs expectation, label chips, counters and whip slides under a deadpan narrator.",
+  "line_cn": ""
+}
