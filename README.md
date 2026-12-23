@@ -10,6 +10,8 @@ Skill Claude untuk membuat video cerita lucu (cerita rakyat, serial episodik) de
 - `komik-panel-bergerak`: panel komik yang muncul di ketukan, efek suara tulisan.
 - `stick-figure-doodle`: tokoh stik coretan tangan, gag cepat.
 - `batik-relief-candi`: relief candi dan batik, humor kering dan khidmat.
+- `explainer-berita-flat`: parodi explainer berita flat, split screen kenyataan vs bayangan.
+- `stickman-viral`: stickman garis tebal di latar warna solid, kata besar, zoom cepat, impact frame.
 - `acodaily`: segera (menunggu referensi).
 
 ## Pasang
@@ -23,7 +25,6 @@ Butuh plugin lemo-opuscar, Node 20+, ffmpeg 7+, Python 3.11+:
 Lalu restart Claude Code. Folder yang sudah ada dilewati; `python install.py --force` menimpanya. `python install.py` menyalin style ke `~/lemo-my-styles` dan skill ke `~/.claude/skills/dongeng-lucu`.
 
 ## Contoh
-
 > buat video cerita Malin Kundang pakai style wayang-bayangan-lucu
 
-Cek isi repo: `python check.py` (harus `OK 6 styles`).
+Cek isi repo: `python check.py` (harus `OK 8 styles`).

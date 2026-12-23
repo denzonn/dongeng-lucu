@@ -1,6 +1,6 @@
 ---
 name: dongeng-lucu
-description: Buat video cerita rakyat, dongeng, atau animasi lucu berseri (episode lucu) dalam bahasa Indonesia, dibuat dengan code memakai style khusus di atas lemo-opuscar. Pakai saat pengguna minta "video cerita Kancil", "animasi lucu", "video dongeng", "episode lucu", atau video bercerita dengan gaya wayang, kertas gunting, krayon, komik, doodle.
+description: Buat video cerita rakyat, dongeng, atau animasi lucu berseri (episode lucu) dalam bahasa Indonesia, dibuat dengan code memakai style khusus di atas lemo-opuscar. Pakai saat pengguna minta "video cerita Kancil", "animasi lucu", "video dongeng", "episode lucu", video bercerita dengan gaya wayang, kertas gunting, krayon, komik, doodle, atau "explainer", "berita parodi", "stickman", "video viral", "video pendek lucu".
 ---
 
 # dongeng-lucu
