@@ -27,6 +27,10 @@ def missing(slug: str) -> list[str]:
     for n in ("naskah.json", "suara.py", "mix.py", "periksa.mjs", "build.sh", "index.html", "rig.js", "latar.js", "font/ShantellSans-Italic.ttf", "font/OFL.txt", "CREDITS.md", "README.md"):
         if not (d / "demo" / n).is_file():
             out.append(f"demo/{n}")
+    try:
+        json.loads((d / "demo/naskah.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        out.append("demo/naskah.json rusak")
     j = d / "style.json"
     try:
         data = json.loads(j.read_text(encoding="utf-8"))
@@ -71,7 +75,10 @@ if __name__ == "__main__":
             except (OSError, ValueError):
                 pass
         for j in (ROOT / "styles").glob("*/style.json"):
-            en = json.loads(j.read_text(encoding="utf-8")).get("en", "").lower()
+            try:
+                en = json.loads(j.read_text(encoding="utf-8")).get("en", "").lower()
+            except (OSError, ValueError):
+                continue                                # dilaporkan oleh missing()
             if en and en in ens:
                 print(f"NOTE: {j.parent.name} en name equals library style {ens[en]}")
     bad = [f"MISSING plugin: {e}" for e in plugin_errors()]

@@ -1,6 +1,6 @@
 ---
 name: dongeng-lucu
-description: Buat video cerita lucu berbahasa Indonesia bergaya sitkom kartun dialog (karakter kepala besar, wajah datar, caption huruf kecil, punchline di akhir) untuk Reels, TikTok, dan Shorts, seluruhnya dengan kode. Pakai saat pengguna minta "video lucu", "animasi lucu", "video kartun", "episode lucu", "cerita lucu", "sitkom", "video dialog", "video pendek lucu", atau "video kayak aco daily".
+description: Buat video cerita lucu berbahasa Indonesia bergaya sitkom kartun dialog (karakter kepala besar, wajah datar, caption huruf kecil, punchline di akhir) untuk Reels, TikTok, dan Shorts, seluruhnya dengan kode. Pakai saat pengguna minta "video lucu", "animasi lucu", "video kartun", "episode lucu", "cerita lucu", "sitkom", "video dialog", atau "video pendek lucu".
 ---
 
 # dongeng-lucu
@@ -9,7 +9,7 @@ Satu style: `sitkom-kartun-dialog`. Mesinnya sudah jadi; tugas Anda menulis **na
 
 ## 1. Persiapan (sekali saja)
 
-1. Mesin render berasal dari `lemo-opuscar`, di `~/lemo-opuscar`. Kalau belum ada, minta pengguna memasang plugin-nya (`claude plugin marketplace add lemomo-ai/lemo-opuscar`, lalu `claude plugin install lemo-opuscar@lemolab`) dan jalankan `setup.sh` miliknya. Kebutuhan: Node 20+, ffmpeg 7+, Python 3.11+.
+1. Mesin render berasal dari `lemo-opuscar`, di `~/lemo-opuscar`. Kalau belum ada, minta pengguna memasang plugin-nya (`claude plugin marketplace add lemomo-ai/lemo-opuscar`, lalu `claude plugin install lemo-opuscar@lemolab`) dan jalankan `sh <folder plugin>/scripts/setup.sh deps` miliknya. Kebutuhan: Node 20+, ffmpeg 7+, Python 3.11+.
 2. Cari folder style: `~/lemo-my-styles/sitkom-kartun-dialog/`, atau `styles/sitkom-kartun-dialog/` di repo ini. Kalau tidak ada, minta pengguna menjalankan `python install.py` dari repo dongeng-lucu.
 
 ## 2. Alur
@@ -18,17 +18,17 @@ Satu style: `sitkom-kartun-dialog`. Mesinnya sudah jadi; tugas Anda menulis **na
 2. Baca `STYLE.md` (terutama bagian 8, 9, 12) dan `demo/README.md` (semua kunci naskah).
 3. Salin `demo/` ke folder film baru. Jangan mengubah demo aslinya dan jangan memakai ulang ceritanya, tokohnya, atau urutan adegannya.
 4. Tulis `naskah.json`: 10–18 adegan, 20–45 detik, 2–3 pemain, kalimat pendek. Baca ulang keras-keras: kalau baris terakhir tidak lucu tanpa gambar, tulis ulang.
-5. Jalankan `sh build.sh`. Kalau berhenti dengan "ADA MASALAH", perbaiki naskah sesuai pesannya lalu ulangi.
+5. Jalankan `sh build.sh` di latar belakang (biasanya di bawah satu menit; pertama kali lebih lama karena mengunduh suara). Kalau berhenti dengan "NASKAH BERMASALAH" atau "ADA MASALAH", perbaiki naskah sesuai pesannya lalu ulangi.
 
 ## 3. Cek sebelum menyerahkan film
 
-`LOLOS` dari build berarti ukuran, durasi, suara, caption, posisi, layar hitam, dan gambar beku sudah aman. Pemeriksa tidak bisa menilai yang berikut, jadi **lihat sendiri** lewat contact sheet `ffmpeg -i film.mp4 -vf "fps=2,scale=216:-1,tile=12x6" -frames:v 1 sheet.jpg`:
+`LOLOS` dari build berarti ukuran, durasi, suara, caption, posisi, layar hitam, dan gambar beku sudah aman. Pemeriksa tidak bisa menilai yang berikut, jadi **lihat sendiri** lewat contact sheet `ffmpeg -i film.mp4 -vf "fps=2,scale=216:-1,tile=12x8" -frames:v 1 sheet.jpg` (kotak hitam di akhir hanya sisa tempat):
 
 1. Barang di tangan sesuai cerita (uang tidak terus dipegang setelah dibayar).
 2. Ekspresi cocok dengan kalimatnya, dan tiap orang menghadap lawan bicaranya.
 3. Pose tidak menembus badan atau orang lain.
 4. Tatapan kosong muncul tepat sesudah kalimat pemicunya.
-5. Kata asing diucapkan benar. Anda tidak bisa mendengar; kalau ragu, sebutkan katanya ke pengguna.
+5. Kata asing diucapkan benar. Anda tidak bisa mendengar; kalau ragu, sebutkan katanya ke pengguna. Kalau pengguna bilang satu kalimat kurang jelas, tambahkan `"ulang": 1` (lalu 2, 3) di adegan itu.
 
 Perbaiki, build ulang, lalu laporkan lokasi `film.mp4` dan apa yang belum pasti.
 

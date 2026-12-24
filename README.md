@@ -64,9 +64,11 @@ git pull
 python install.py --force   # menimpa versi lama, termasuk suntingan Anda
 ```
 
+Di Mac atau Linux, pakai `python3` kalau `python` tidak ada.
+
 Untuk menghapus, hapus `~/.claude/skills/dongeng-lucu/`, `~/lemo-my-styles/sitkom-kartun-dialog/`, dan `~/.sitkom-suara/`.
 
-Delapan style versi lama sudah tidak ada. Salinannya masih ada di riwayat git sebelum 24 Desember 2026.
+Delapan style versi lama sudah tidak ada. Kalau pernah memasangnya, hapus sendiri foldernya di `~/lemo-my-styles/` (`wayang-bayangan-lucu`, `kertas-gunting-nusantara`, `buku-cerita-krayon`, `komik-panel-bergerak`, `stick-figure-doodle`, `batik-relief-candi`, `explainer-berita-flat`, `stickman-viral`). Salinannya masih ada di riwayat git sebelum 24 Desember 2026.
 
 ## Isi repo
 

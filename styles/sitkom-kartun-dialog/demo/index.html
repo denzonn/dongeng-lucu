@@ -24,21 +24,21 @@ let latar = N.latar, terakhir = null; const A = N.adegan.map((a, i) => {
 
 // ---------- latar: digambar sekali; close-up memakai latar yang sama, diperbesar dan diburamkan ----------
 const simpan = new Map();
-function kanvasLatar(nama, fokus) { const k = nama + fokus; if (simpan.has(k)) return simpan.get(k); const o = new OffscreenCanvas(W, H), g = o.getContext('2d'), m = new OffscreenCanvas(W, H), q = m.getContext('2d');
+function kanvasLatar(nama, fokus) { const k = nama + fokus; if (simpan.has(k)) return simpan.get(k); const B = 40, o = new OffscreenCanvas(W, H), g = o.getContext('2d'), m = new OffscreenCanvas(W + B * 2, H + B * 2), q = m.getContext('2d'); q.translate(B, B); // B: tepi lebih, supaya buramnya rata sampai pinggir
   if (fokus != null) { q.translate(W / 2, KEPALA_LAYAR); q.scale(ZOOM, ZOOM); q.translate(-fokus, -(LANTAI + KEPALA_Y * SKALA)); } q.lineCap = q.lineJoin = 'round'; LATAR[nama].belakang(q);
-  g.drawImage(m, 0, 0); g.filter = fokus == null ? 'blur(1.1px)' : 'blur(13px)'; g.drawImage(m, 0, 0); g.filter = 'none'; simpan.set(k, o); return o; }
+  g.filter = fokus == null ? 'blur(1.1px)' : 'blur(13px)'; g.drawImage(m, -B, -B); g.filter = 'none'; simpan.set(k, o); return o; }
 
 // ---------- keadaan satu pemain pada waktu t ----------
 const kedip = (n, t) => { const z = Object.keys(N.pemain).indexOf(n) * 17 + 3, i = Math.floor(t / 2.7), m = i * 2.7 + .4 + hash(i, z) * 1.9; return t >= m && t < m + .13; };
 function orang(a, n, t) {
   const p = N.pemain[n], o = a.orang[n], bicara = a.siapa === n && a.mulut && t >= a.ucap && t < a.ucap + a.lama, u = t - a.ucap;
   let x = o.x, hadap = o.hadap, jalan = 0;
-  if (a.gerak && a.siapa === n) { const k = clamp((t - a.mulai) / a.gerak.lama, 0, 1); x = a.dari + (o.x - a.dari) * k; if (k < 1) { jalan = (t - a.mulai) * 1.9 + .01; hadap = Math.sign(o.x - a.dari) || hadap; } }
+  if (a.gerak && a.siapa === n) { const k = clamp((t - a.mulai) / a.gerak.lama, 0, 1); x = a.dari + (o.x - a.dari) * k; if (k < 1) { jalan = k * Math.max(1, Math.round(Math.abs(o.x - a.dari) / 141)) / 2 + 1e-4; /* langkah bulat: berhenti dengan kaki rapat */ hadap = Math.sign(o.x - a.dari) || hadap; } }
   const m = bicara ? a.mulut[Math.min(a.mulut.length - 1, Math.floor(u * 10))] : null, buka = m && m !== 'M';
   const lihat = n === a.siapa ? a.lawan : a.siapa; let lirik = [.55, 0];
   if (n === a.siapa && a.lirik) lirik = a.lirik; else if (lihat && lihat !== n) lirik = [Math.sign((a.orang[lihat].x - x) * hadap) * .6, 0];
   const f = Object.keys(N.pemain).indexOf(n) * 1.7, kaget = o.ekspresi === 'kaget';
-  return { x, y: LANTAI, skala: SKALA * (p.tinggi || 1), hadap, jalan, ekspresi: o.ekspresi, pose: o.pose, benda: o.benda, mulut: m, lirik, t, keringat: o.keringat,
+  return { x, y: LANTAI, skala: SKALA * (p.tinggi || 1), hadap, jalan, ekspresi: o.ekspresi, pose: o.benda === 'kopi' && o.pose === 'turun' ? 'pegang' : o.pose, benda: o.benda, mulut: m, lirik, t,
     kedip: !kaget && t - a.mulai > .4 && a.akhir - t > .15 && (kedip(n, t) || (bicara && u > .5 && Math.floor(u * 2.5) % 7 === 3)), goyang: Math.sin(t * 1.9 + f), napas: .006 * Math.sin(t * 2.3 + f),
     naik: (buka ? -7 : 0) + 3 * Math.sin(t * 2.1 + f), miring: bicara ? .035 * Math.sin(u * 5.2) + .012 : .008 * Math.sin(t * 1.3 + f) + (kaget ? .03 : 0) };
 }
@@ -50,11 +50,12 @@ function caption(teks) { // huruf kecil, putih, garis hitam tebal, maksimal 2 ba
   if (lebar(teks) > 560 && kata.length > 1) { let b = Infinity; for (let i = 1; i < kata.length; i++) { const d = [kata.slice(0, i).join(' '), kata.slice(i).join(' ')], m = Math.max(...d.map(lebar)); if (m < b) { b = m; baris = d; } } }
   return baris.map((s, i) => ({ s, w: lebar(s), y: CAP_Y + (i - (baris.length - 1) / 2) * 78 }));
 }
+const blk = n => N.pemain[n].lapis === 'belakang';
 window.render = t => {
-  const a = adeganPada(t), k = kamera(a, t); c.setTransform(1, 0, 0, 1, 0, 0);
+  const a = adeganPada(t), k = kamera(a, t); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
   if (k.dekat) { c.save(); c.translate(W / 2, KEPALA_LAYAR); c.scale(k.dorong, k.dorong); c.translate(-W / 2, -KEPALA_LAYAR); c.drawImage(kanvasLatar(a.latar, k.fokus), 0, 0); c.restore(); } else c.drawImage(kanvasLatar(a.latar, null), 0, 0);
   c.save(); c.translate(k.x, k.y); c.scale(k.z, k.z);
-  const semua = Object.keys(N.pemain).map(n => [n, orang(a, n, t)]).filter(([, s]) => s.x > -200 && s.x < W + 200), blk = n => N.pemain[n].lapis === 'belakang';
+  const semua = Object.keys(N.pemain).map(n => [n, orang(a, n, t)]).filter(([n, s]) => s.x > -200 && s.x < W + 200 && (!k.dekat || n === (a.fokus || a.siapa) || (s.pose === 'sodor' && blk(n) !== blk(a.fokus || a.siapa)))); // close-up: sendirian, kecuali tangan yang menyodorkan barang lewat meja
   for (const [n, s] of semua) if (blk(n)) gambarKarakter(c, N.pemain[n].rupa, s, k.z);
   c.lineCap = c.lineJoin = 'round'; LATAR[a.latar].depan(c);
   for (const [n, s] of semua) if (!blk(n)) { if (!k.dekat) { c.fillStyle = 'rgba(40,28,20,.16)'; c.beginPath(); c.ellipse(s.x, LANTAI + 2, 92, 13, 0, 0, 7); c.fill(); } gambarKarakter(c, N.pemain[n].rupa, s, k.z); }
@@ -68,9 +69,12 @@ window.PERIKSA = () => { const s = [], no = a => `adegan ${A.indexOf(a) + 1}`;
   for (const a of A) { const dur = a.akhir - a.mulai, tampak = Object.keys(a.orang).map(n => [n, orang(a, n, a.akhir - .02)]).filter(([, o]) => o.x > -200 && o.x < W + 200);
     if (dur > 6.5) s.push(`${no(a)}: ${dur.toFixed(1)} detik tanpa potong; pecah jadi dua adegan`); if (dur < .4) s.push(`${no(a)}: terlalu singkat (${dur.toFixed(2)} detik)`);
     if (a.teks && !a.caption?.length) s.push(`${no(a)}: ada teks tapi tidak ada caption`);
-    for (const q of a.caption || []) { for (const b of caption(q.teks)) if (b.w > 900) s.push(`${no(a)}: caption "${b.s}" terlalu lebar (${Math.round(b.w)} px)`); if (q.akhir - q.t < .3) s.push(`${no(a)}: caption "${q.teks}" hanya ${(q.akhir - q.t).toFixed(2)} detik`); if (/[^\p{L}\p{N} ?-]/u.test(q.teks)) s.push(`${no(a)}: caption "${q.teks}" berisi tanda baca`); }
+    for (const q of a.caption || []) { for (const b of caption(q.teks)) if (b.w > 900) s.push(`${no(a)}: caption "${b.s}" terlalu lebar (${Math.round(b.w)} px)`); if (q.akhir - q.t < .3) s.push(`${no(a)}: caption "${q.teks}" hanya ${(q.akhir - q.t).toFixed(2)} detik`); if (/[^\p{L}\p{N} ?%&+=.,\/:-]|(?<!\d)[.,\/:]|[.,\/:](?!\d)/u.test(q.teks)) s.push(`${no(a)}: caption "${q.teks}" berisi tanda baca`); }
     if (a.kamera !== 'dekat') { for (const [n, o] of tampak) if (o.x < 140 || o.x > W - 140) s.push(`${no(a)}: ${n} terpotong tepi layar (x=${o.x})`); if (a.teks && !tampak.some(([n]) => n === a.siapa)) s.push(`${no(a)}: ${a.siapa} bicara tapi tidak ada di layar`); }
-    tampak.sort((p, q) => p[1].x - q[1].x).forEach(([n, o], i, z) => { if (i && o.x - z[i - 1][1].x < 250) s.push(`${no(a)}: ${z[i - 1][0]} dan ${n} bertumpuk (jarak ${Math.round(o.x - z[i - 1][1].x)}, minimal 250)`); }); }
+    const f = a.fokus || a.siapa, fx = a.orang[f].x; if (a.kamera === 'dekat' && (fx < 140 || fx > W - 140)) s.push(`${no(a)}: close-up ke ${f}, tapi ${f} tidak ada di layar (x=${fx}); beri "gerak" dulu di adegan lebar`);
+    if (a.latar === 'warung') for (const [n, o] of tampak) if (blk(n)) { if (o.x > 870) s.push(`${no(a)}: ${n} tertutup toples di meja (x=${o.x}); pakai x 700-860`); if (o.benda && !['sodor', 'angkat', 'mikir'].includes(o.pose)) s.push(`${no(a)}: ${o.benda} di tangan ${n} tertutup meja; pakai pose sodor`); }
+    if (a.kamera !== 'dekat') tampak.sort((p, q) => p[1].x - q[1].x).forEach(([n, o], i, z) => { if (i && o.x - z[i - 1][1].x < 250) s.push(`${no(a)}: ${z[i - 1][0]} dan ${n} bertumpuk (jarak ${Math.round(o.x - z[i - 1][1].x)}, minimal 250)`); }); }
+  c.font = 'italic 800 46px Komik'; if (N.tanda && c.measureText(N.tanda).width > 700) s.push(`tanda "${N.tanda}" terlalu panjang untuk layar`);
   const w = A.filter(a => a.kamera !== 'dekat').length; if (A.length > 5 && (w < 2 || w > A.length * .75)) s.push(`kamera kurang variasi: ${w} lebar dari ${A.length} adegan`);
   return { salah: s, potong: A.map(a => a.mulai), dur: J.dur }; };
 window.TEXTS = t => { const a = adeganPada(t), q = a.caption?.find(q => t >= q.t && t < q.akhir); return q ? caption(q.teks).map(b => ({ text: b.s, x: W / 2 - b.w / 2, y: b.y - 60, w: b.w, h: 78 })) : []; };

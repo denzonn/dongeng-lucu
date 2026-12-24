@@ -5,7 +5,7 @@ import numpy as np
 SINI = Path(__file__).resolve().parent; sys.path.insert(0, str(Path(os.environ['LIB']) / 'core' / 'audio'))
 import soundfile as sf
 import sfx
-SR = sfx.SR; N = json.loads((SINI / 'naskah.json').read_text('utf8')); J = json.loads((SINI / 'out/jadwal.json').read_text('utf8')); A = list(zip(N['adegan'], J['adegan']))
+SR = sfx.SR; N = json.loads((SINI / 'naskah.json').read_text('utf-8-sig')); J = json.loads((SINI / 'out/jadwal.json').read_text('utf8')); A = list(zip(N['adegan'], J['adegan']))
 buf = np.zeros((int((J['dur']) * SR), 2)); suara = np.zeros_like(buf); t_ = lambda d: np.arange(int(d * SR)) / SR
 
 def petik(f, d=.55): t = t_(d); return sum(np.sin(2 * np.pi * f * k * t) * np.exp(-t * (7 + 5 * k)) / k ** 1.5 for k in range(1, 6)) * np.minimum(1, t / .003)
@@ -15,13 +15,17 @@ def kaget(): # "deng": dua nada rendah + geseran naik
 def drum(): return np.concatenate([np.pad(sfx.thump(.8), (0, 0))[:int(.17 * SR)], sfx.thump(.9)[:int(.2 * SR)], sfx.crash(.5)[:int(.9 * SR)]])
 EFEK = {'koin': koin, 'kaget': kaget, 'badumtss': drum, 'ding': sfx.ding, 'pop': sfx.pop, 'whoosh': sfx.whoosh, 'gebrak': sfx.crash, 'pintu': sfx.creak}
 
+X = {n: p['x'] for n, p in N['pemain'].items()}; DARI = []
+for n, _ in A:                                     # posisi pembicara di awal tiap adegan
+    X.update({k: u['x'] for k, u in {n['siapa']: n, **n.get('lain', {})}.items() if 'x' in u}); DARI.append(X[n['siapa']]); X[n['siapa']] = n.get('gerak', {}).get('x', X[n['siapa']])
 for i, (n, j) in enumerate(A):
     if j.get('wav'): x, sr = sf.read(SINI / 'out/suara' / j['wav']); assert sr == SR, f"{j['wav']}: {sr} Hz"; sfx.add(suara, x, j['ucap'], .9, 0)
     if n.get('sfx'):
         if n['sfx'] not in EFEK: sys.exit(f"adegan {i + 1}: sfx '{n['sfx']}' tidak dikenal. Pilihan: {', '.join(EFEK)}")
-        x = sfx.norm(EFEK[n['sfx']]()); sfx.add(buf, x, j['mulai'] + .02, .3, 0)
+        x = sfx.norm(EFEK[n['sfx']]()); sfx.add(buf, x, j['mulai'] + .02, .2 if n.get('teks') else .3, 0)   # lebih pelan kalau ada dialog
     if n.get('gerak'):
-        for k in np.arange(.12, n['gerak']['lama'], .263): sfx.add(buf, sfx.norm(sfx.step()), j['mulai'] + k, .16, 0)
+        langkah = max(1, round(abs(n['gerak']['x'] - DARI[i]) / 141))   # sama dengan index.html
+        for k in (np.arange(langkah) + 1) * n['gerak']['lama'] / langkah: sfx.add(buf, sfx.norm(sfx.step()), j['mulai'] + k, .16, 0)
 rng = np.random.default_rng(1); ruang = sfx.lp(rng.standard_normal(len(buf)), 420); buf += (ruang / np.abs(ruang).max() * .006)[:, None]
 if N.get('musik'):  # petikan santai, berhenti saat adegan kaget supaya sunyinya terasa
     akor = [[196, 247, 294], [165, 196, 247], [131, 196, 262], [147, 220, 294]]; bas = [98, 82, 65, 73]; T = .3; m = np.zeros_like(buf)

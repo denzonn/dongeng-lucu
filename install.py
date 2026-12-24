@@ -22,7 +22,7 @@ def slugs_in(text: str) -> set[str]:
 
 
 def install(dest: Path, skills_dest: Path, force: bool = False) -> int:
-    skipped = []
+    skipped, n = [], 0
     srcs = [s for s in sorted((ROOT / "styles").glob("*/")) if (s / "style.json").is_file()]
     if srcs:
         dest.mkdir(parents=True, exist_ok=True)
@@ -34,7 +34,7 @@ def install(dest: Path, skills_dest: Path, force: bool = False) -> int:
             if (dest / src.name).exists() and not force:
                 skipped.append(src.name)
             else:
-                shutil.copytree(src, dest / src.name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("out", "film.mp4", "__pycache__"))
+                shutil.copytree(src, dest / src.name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("out", "film.mp4", "__pycache__")); n += 1
             if src.name not in have:
                 if not text.endswith("\n"):
                     text += "\n"
@@ -46,8 +46,8 @@ def install(dest: Path, skills_dest: Path, force: bool = False) -> int:
     else:
         shutil.copytree(ROOT / "skills" / "dongeng-lucu", skills_dest, dirs_exist_ok=True)
     if skipped:
-        print("skipped (exists, use --force):", ", ".join(skipped))
-    return len(srcs)
+        print("dilewati karena sudah ada (pakai --force untuk memperbarui):", ", ".join(skipped))
+    return n
 
 
 if __name__ == "__main__":
@@ -56,4 +56,5 @@ if __name__ == "__main__":
     ap.add_argument("--skills-dest", default=str(Path.home() / ".claude" / "skills" / "dongeng-lucu"))
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
-    print(f"installed {install(Path(a.dest), Path(a.skills_dest), a.force)} styles to {a.dest}, skill to {a.skills_dest}")
+    n = install(Path(a.dest), Path(a.skills_dest), a.force)
+    print(f"{n} style dipasang ke {a.dest}; skill di {a.skills_dest}")

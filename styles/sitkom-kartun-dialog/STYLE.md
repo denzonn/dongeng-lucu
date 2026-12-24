@@ -48,7 +48,7 @@ Suara dialog di depan, petikan ringan jauh di belakang, dan satu efek kecil untu
 - Barang lupa dilepas: keadaan pemain **terbawa** ke adegan berikutnya. Tulis `"benda": null` dan `"pose": "turun"` saat selesai.
 - Tiga orang di wide: x 150, 430, 810. Jarak minimal 250.
 - Kata asing sering salah diucapkan: tambahkan ejaannya di `UCAPAN` dalam `suara.py`, atau pakai `"ucap"`.
-- `nada` di bawah -8 membuat suara susah dimengerti.
+- `nada` di bawah -8 membuat suara susah dimengerti. Turunkan `badan` bersamaan; selisih keduanya paling baik 2 atau kurang.
 
 ## 10. Engine
 
