@@ -2,6 +2,5 @@
 ref/
 films/
 __pycache__/
-desa.mp4
 *.mp4
 styles/*/demo/out/

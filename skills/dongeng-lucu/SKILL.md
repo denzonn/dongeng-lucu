@@ -9,20 +9,20 @@ Satu style: `sitkom-kartun-dialog`. Mesinnya sudah jadi; tugas Anda menulis **na
 
 ## 1. Persiapan (sekali saja)
 
-1. Mesin render berasal dari `lemo-opuscar`, di `~/lemo-opuscar`. Kalau belum ada, minta pengguna memasang plugin-nya (`claude plugin marketplace add lemomo-ai/lemo-opuscar`, lalu `claude plugin install lemo-opuscar@lemolab`) dan jalankan `sh <folder plugin>/scripts/setup.sh deps` miliknya. Kebutuhan: Node 20+, ffmpeg 7+, Python 3.11+.
+1. Mesin render berasal dari `lemo-opuscar`, di `~/lemo-opuscar`. Kalau belum ada, minta pengguna memasang plugin-nya (`claude plugin marketplace add lemomo-ai/lemo-opuscar`, lalu `claude plugin install lemo-opuscar@lemolab`) lalu jalankan `sh "$(find ~/.claude/plugins -path '*lemo-opuscar/scripts/setup.sh' | head -1)" deps`. Kalau letaknya bukan di `~/lemo-opuscar`, awali perintah build dengan `LIB=/lokasinya`. Kebutuhan: Node 20+, ffmpeg 7+, Python 3.11+.
 2. Cari folder style: `~/lemo-my-styles/sitkom-kartun-dialog/`, atau `styles/sitkom-kartun-dialog/` di repo ini. Kalau tidak ada, minta pengguna menjalankan `python install.py` dari repo dongeng-lucu.
 
 ## 2. Alur
 
 1. Tanya paling banyak SEKALI, hanya yang belum disebut: ceritanya tentang apa, nama channel untuk pojok layar (boleh kosong), dan suara mesin atau rekaman sendiri. Kalau pengguna bilang "terserah", langsung kerjakan.
 2. Baca `STYLE.md` (terutama bagian 8, 9, 12) dan `demo/README.md` (semua kunci naskah).
-3. Salin `demo/` ke folder film baru. Jangan mengubah demo aslinya dan jangan memakai ulang ceritanya, tokohnya, atau urutan adegannya.
-4. Tulis `naskah.json`: 10–18 adegan, 20–45 detik, 2–3 pemain, kalimat pendek. Baca ulang keras-keras: kalau baris terakhir tidak lucu tanpa gambar, tulis ulang.
-5. Jalankan `sh build.sh` di latar belakang (biasanya di bawah satu menit; pertama kali lebih lama karena mengunduh suara). Kalau berhenti dengan "NASKAH BERMASALAH" atau "ADA MASALAH", perbaiki naskah sesuai pesannya lalu ulangi.
+3. Salin `demo/` ke folder film baru di tempat kerja pengguna. Jangan mengubah demo aslinya dan jangan memakai ulang ceritanya, tokohnya, atau urutan adegannya.
+4. Tulis `naskah.json`: 10–18 adegan, 20–45 detik, 2–3 pemain, kalimat pendek. `demo/naskah.json` menunjukkan bentuknya; pakai hanya kunci dan pilihan yang ada di `demo/README.md`, karena yang lain ditolak. Baca ulang keras-keras: kalau baris terakhir tidak lucu tanpa gambar, tulis ulang.
+5. Jalankan `sh build.sh` di latar belakang, di Git Bash kalau Windows (biasanya sekitar satu menit; pertama kali lebih lama karena mengunduh suara). `film.mp4` hanya ada kalau semua pemeriksaan lolos. "NASKAH BERMASALAH" atau "ADA MASALAH": perbaiki naskah sesuai pesannya lalu ulangi. "BUILD BERHENTI saat ..." tanpa pesan itu: masalahnya di alat atau internet, bukan naskah.
 
 ## 3. Cek sebelum menyerahkan film
 
-`LOLOS` dari build berarti ukuran, durasi, suara, caption, posisi, layar hitam, dan gambar beku sudah aman. Pemeriksa tidak bisa menilai yang berikut, jadi **lihat sendiri** lewat contact sheet `ffmpeg -i film.mp4 -vf "fps=2,scale=216:-1,tile=12x8" -frames:v 1 sheet.jpg` (kotak hitam di akhir hanya sisa tempat):
+`LOLOS` dari build berarti ukuran, durasi, suara, caption, posisi, layar hitam, dan gambar beku sudah aman. Pemeriksa tidak bisa menilai yang berikut, jadi **lihat sendiri** lewat contact sheet `ffmpeg -i film.mp4 -vf "fps=2,scale=216:-1,tile=12x8" -frames:v 1 sheet.jpg` (dua gambar per detik, cukup untuk 48 detik; kotak hitam di akhir hanya sisa tempat). Untuk memeriksa tangan dan barang dari dekat, ambil satu gambar penuh: `ffmpeg -ss 12.5 -i film.mp4 -frames:v 1 cek.png`.
 
 1. Barang di tangan sesuai cerita (uang tidak terus dipegang setelah dibayar).
 2. Ekspresi cocok dengan kalimatnya, dan tiap orang menghadap lawan bicaranya.

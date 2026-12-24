@@ -55,6 +55,6 @@ if __name__ == "__main__":
     ap.add_argument("--dest", default=str(Path.home() / "lemo-my-styles"))
     ap.add_argument("--skills-dest", default=str(Path.home() / ".claude" / "skills" / "dongeng-lucu"))
     ap.add_argument("--force", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_args(); a.dest, a.skills_dest = (str(Path(p).expanduser()) for p in (a.dest, a.skills_dest))   # PowerShell tidak membuka "~"
     n = install(Path(a.dest), Path(a.skills_dest), a.force)
     print(f"{n} style dipasang ke {a.dest}; skill di {a.skills_dest}")

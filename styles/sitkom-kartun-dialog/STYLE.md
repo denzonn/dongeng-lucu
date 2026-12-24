@@ -46,7 +46,8 @@ Suara dialog di depan, petikan ringan jauh di belakang, dan satu efek kecil untu
 
 - Kalimat lebih dari 12 kata: pecah jadi dua adegan dengan kamera berbeda.
 - Barang lupa dilepas: keadaan pemain **terbawa** ke adegan berikutnya. Tulis `"benda": null` dan `"pose": "turun"` saat selesai.
-- Tiga orang di wide: x 150, 430, 810. Jarak minimal 250.
+- Pose `silang` tidak bisa memegang barang; barangnya akan digambar dengan pose `pegang`. Lepas dulu (`"benda": null`) kalau ingin bersedekap.
+- Tiga orang di wide: x 190, 490, 810. Jarak minimal 250, lebih jauh kalau `tinggi` di atas 1. Orang di dekat tepi jangan `angkat` atau menghadap ke tepi layar sambil memegang barang.
 - Kata asing sering salah diucapkan: tambahkan ejaannya di `UCAPAN` dalam `suara.py`, atau pakai `"ucap"`.
 - `nada` di bawah -8 membuat suara susah dimengerti. Turunkan `badan` bersamaan; selisih keduanya paling baik 2 atau kurang.
 

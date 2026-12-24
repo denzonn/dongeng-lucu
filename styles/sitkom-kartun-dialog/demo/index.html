@@ -12,31 +12,33 @@ if (N.adegan.length !== J.adegan.length) throw new Error('jadwal.json tidak coco
 
 // ---------- keadaan pemain di awal tiap adegan (yang tidak disebut tetap seperti sebelumnya) ----------
 const kini = {}; for (const [n, p] of Object.entries(N.pemain)) kini[n] = { x: p.x, hadap: p.hadap ?? 1, ekspresi: 'netral', pose: 'turun', benda: null };
-let latar = N.latar, terakhir = null; const A = N.adegan.map((a, i) => {
+let latar = N.latar, terakhir = null, lawan = null; const A = N.adegan.map((a, i) => {
   latar = a.latar || latar; if (!LATAR[latar]) throw new Error(`adegan ${i + 1}: latar "${latar}" tidak dikenal`);
   const ubah = (n, u) => { if (!kini[n]) throw new Error(`adegan ${i + 1}: pemain "${n}" tidak dikenal`); for (const k of ['x', 'hadap', 'ekspresi', 'pose', 'benda']) if (k in u) kini[n][k] = u[k];
     if (!EKSPRESI[kini[n].ekspresi]) throw new Error(`adegan ${i + 1}: ekspresi "${kini[n].ekspresi}" tidak dikenal`); if (!NAMA_POSE.includes(kini[n].pose)) throw new Error(`adegan ${i + 1}: pose "${kini[n].pose}" tidak dikenal`);
     if (kini[n].benda && !NAMA_BENDA.includes(kini[n].benda)) throw new Error(`adegan ${i + 1}: benda "${kini[n].benda}" tidak dikenal`); };
   ubah(a.siapa, a); for (const [n, u] of Object.entries(a.lain || {})) ubah(n, u);
-  const dari = kini[a.siapa].x; if (a.gerak) kini[a.siapa].x = a.gerak.x;
-  const s = { ...a, ...J.adegan[i], latar, dari, orang: structuredClone(kini), lawan: a.kepada || (terakhir !== a.siapa ? terakhir : null) }; if (a.teks) terakhir = a.siapa; return s;
+  const dari = kini[a.siapa].x; lawan = a.kepada || (terakhir !== a.siapa ? terakhir : lawan); // bicara dua adegan berturut-turut: lawannya tetap sama
+  if (a.gerak) { const o = kini[a.siapa], l = kini[lawan]?.x, x = o.x = a.gerak.x; if (!('hadap' in a)) o.hadap = Math.sign(l > 0 && l < W ? l - x : x - dari) || o.hadap; } // selesai berjalan: menghadap lawan bicara, atau tetap ke arah jalannya
+  const s = { ...a, ...J.adegan[i], latar, dari, orang: structuredClone(kini), lawan }; if (a.teks) terakhir = a.siapa; return s;
 });
 
 // ---------- latar: digambar sekali; close-up memakai latar yang sama, diperbesar dan diburamkan ----------
 const simpan = new Map();
-function kanvasLatar(nama, fokus) { const k = nama + fokus; if (simpan.has(k)) return simpan.get(k); const B = 40, o = new OffscreenCanvas(W, H), g = o.getContext('2d'), m = new OffscreenCanvas(W + B * 2, H + B * 2), q = m.getContext('2d'); q.translate(B, B); // B: tepi lebih, supaya buramnya rata sampai pinggir
-  if (fokus != null) { q.translate(W / 2, KEPALA_LAYAR); q.scale(ZOOM, ZOOM); q.translate(-fokus, -(LANTAI + KEPALA_Y * SKALA)); } q.lineCap = q.lineJoin = 'round'; LATAR[nama].belakang(q);
-  g.filter = fokus == null ? 'blur(1.1px)' : 'blur(13px)'; g.drawImage(m, -B, -B); g.filter = 'none'; simpan.set(k, o); return o; }
+function kanvasLatar(nama, kam, meja) { const k = nama + (kam ? [kam.fx, kam.fy, kam.z0, meja] : ''); if (simpan.has(k)) return simpan.get(k); const B = 40, o = new OffscreenCanvas(W, H), g = o.getContext('2d'), m = new OffscreenCanvas(W + B * 2, H + B * 2), q = m.getContext('2d'); q.translate(B, B); // B: tepi lebih, supaya buramnya rata sampai pinggir
+  if (kam) { q.translate(W / 2, KEPALA_LAYAR); q.scale(kam.z0, kam.z0); q.translate(-kam.fx, -kam.fy); } q.lineCap = q.lineJoin = 'round'; LATAR[nama].belakang(q); if (meja) LATAR[nama].depan(q);
+  g.filter = kam ? 'blur(13px)' : 'blur(1.1px)'; g.drawImage(m, -B, -B); g.filter = 'none'; simpan.set(k, o); return o; }
 
 // ---------- keadaan satu pemain pada waktu t ----------
-const kedip = (n, t) => { const z = Object.keys(N.pemain).indexOf(n) * 17 + 3, i = Math.floor(t / 2.7), m = i * 2.7 + .4 + hash(i, z) * 1.9; return t >= m && t < m + .13; };
+const kedip = (n, t) => { const z = Object.keys(N.pemain).indexOf(n) * 17 + 3, i = Math.floor(t / 2.7), m = i * 2.7 + .4 + hash(i * 101 + z) * 1.9; return t >= m && t < m + .13; };
+const posisi = (a, n, t) => a.gerak && a.siapa === n ? a.dari + (a.orang[n].x - a.dari) * clamp((t - a.mulai) / a.gerak.lama, 0, 1) : a.orang[n].x;
 function orang(a, n, t) {
   const p = N.pemain[n], o = a.orang[n], bicara = a.siapa === n && a.mulut && t >= a.ucap && t < a.ucap + a.lama, u = t - a.ucap;
-  let x = o.x, hadap = o.hadap, jalan = 0, langkah = 1; // langkah: kaki melebar dan merapat pelan di awal dan akhir jalan
-  if (a.gerak && a.siapa === n) { const k = clamp((t - a.mulai) / a.gerak.lama, 0, 1); x = a.dari + (o.x - a.dari) * k; if (k < 1) { const n = Math.max(1, Math.round(Math.abs(o.x - a.dari) / ((p.rupa?.celana === 'rok' ? 84 : 125) * (p.tinggi || 1)))); jalan = k * n / 2 + 1e-4; langkah = Math.min(1, 2 * n * k, 2 * n * (1 - k)); /* langkah bulat: berhenti dengan kaki rapat */ hadap = Math.sign(o.x - a.dari) || hadap; } }
+  const x = posisi(a, n, t); let hadap = o.hadap, jalan = 0, langkah = 1; // langkah: kaki melebar dan merapat pelan di awal dan akhir jalan
+  if (a.gerak && a.siapa === n) { const k = clamp((t - a.mulai) / a.gerak.lama, 0, 1); if (k < 1) { const n = Math.max(1, Math.round(Math.abs(o.x - a.dari) / ((p.rupa?.celana === 'rok' ? 84 : 125) * (p.tinggi || 1)))); jalan = (k * n + (n % 2 ? 0 : 1)) / 2 + 1e-4; /* langkah terakhir selalu mengayun tangan yang dekat kamera ke depan: tangan jauh menjangkau orang di depannya */ langkah = Math.min(1, 2 * n * k, 2 * n * (1 - k)); /* langkah bulat: berhenti dengan kaki rapat */ hadap = Math.sign(o.x - a.dari) || hadap; } }
   const m = bicara ? a.mulut[Math.min(a.mulut.length - 1, Math.floor(u * 10))] : null, buka = m && m !== 'M';
   const lihat = n === a.siapa ? a.lawan : a.siapa; let lirik = [.55, 0];
-  if (n === a.siapa && a.lirik) lirik = a.lirik; else if (lihat && lihat !== n) lirik = [Math.sign((a.orang[lihat].x - x) * hadap) * .6, 0];
+  if (n === a.siapa && a.lirik) lirik = a.lirik; else if (lihat && lihat !== n) lirik = [clamp((posisi(a, lihat, t) - x) * hadap / 60, -1, 1) * .6, 0];
   const f = Object.keys(N.pemain).indexOf(n) * 1.7, kaget = o.ekspresi === 'kaget', diam = .008 * Math.sin(t * 1.3 + f) + (kaget ? .03 : 0);
   const w = a.siapa === n && a.mulut ? clamp(Math.min(u / .15, (a.lama + .15 - u) / .15), 0, 1) : 0; // kepala beralih halus antara bicara dan diam
   return { x, y: LANTAI, skala: SKALA * (p.tinggi || 1), hadap, jalan, langkah, ekspresi: o.ekspresi, pose: o.benda === 'kopi' && o.pose === 'turun' ? 'pegang' : o.pose, benda: o.benda, mulut: m, lirik, t,
@@ -44,22 +46,37 @@ function orang(a, n, t) {
     naik: (buka ? -7 : 0) + 3 * Math.sin(t * 2.1 + f), miring: diam + (.035 * Math.sin(u * 5.2) + .012 - diam) * w };
 }
 const adeganPada = t => A.find(a => t < a.akhir) || A[A.length - 1];
-function kamera(a, t) { if (a.kamera !== 'dekat') return { z: 1, x: 0, y: 0, dekat: false }; const f = a.fokus || a.siapa, p = N.pemain[f], fx = a.orang[f].x + 14 * a.orang[f].hadap, fy = LANTAI + KEPALA_Y * SKALA * (p.tinggi || 1), z = ZOOM * (a.dorong ? 1 + .1 * clamp((t - a.mulai) / (a.akhir - a.mulai), 0, 1) : 1); return { z, x: W / 2 - fx * z, y: KEPALA_LAYAR - fy * z, dekat: true, fokus: a.orang[f].x, dorong: z / ZOOM }; }
+// seberapa jauh badan melebar dari tengah [ke belakang, ke depan] dan letak ujung tangan [x, y], satuan rig
+const TANGAN = { angkat: [470, 1400], tunjuk: [690, 1120], sodor: [690, 1010], pegang: [500, 870], ketik: [460, 935] };
+const poseNyata = o => o.benda === 'tas' && /mikir|angkat/.test(o.pose) || o.benda && o.pose === 'silang' || o.benda === 'kopi' && o.pose === 'turun' ? 'pegang' : o.pose;
+const lebarBadan = (n, o) => { const p = poseNyata(o), r = N.pemain[n].rupa?.rambut, k = r === 'kerudung' ? 470 : 425; return p === 'angkat' ? [590, 590] : [k, Math.max(r === 'topi' ? 570 : k, TANGAN[p] ? TANGAN[p][0] + (o.benda === 'uang' && p !== 'angkat' ? 190 : 100) : 0)]; };
+function kamera(a, t) {
+  if (a.kamera !== 'dekat') return { z: 1, x: 0, y: 0, dekat: false };
+  const f = a.fokus || a.siapa, o = a.orang[f], s = SKALA * (N.pemain[f].tinggi || 1), [kiri, kanan] = lebarBadan(f, o).map(v => v + 25), batas = W / 2 / (SKALA * ZOOM) / (a.dorong ? 1.1 : 1);
+  const muat = Math.min(1, 2 * batas / (kiri + kanan)), z0 = ZOOM * muat * SKALA / s, geser = clamp(42, kanan - batas / muat, batas / muat - kiri); // kepala selalu sama besar, berapa pun tinggi badannya; tangan yang terulur ikut masuk layar
+  const tepi = W / 2 / z0, fx = clamp(o.x + geser * s * o.hadap, tepi - 160, W + 160 - tepi), fy = LANTAI + KEPALA_Y * s, dorong = a.dorong ? 1 + .1 * clamp((t - a.mulai) / (a.akhir - a.mulai), 0, 1) : 1, z = z0 * dorong;
+  return { z, z0, fx, fy, x: W / 2 - fx * z, y: KEPALA_LAYAR - fy * z, dekat: true, dorong };
+}
 
 function caption(teks) { // huruf kecil, putih, garis hitam tebal, maksimal 2 baris seimbang
   c.font = 'italic 800 74px Komik'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; const kata = teks.split(' '), lebar = s => c.measureText(s).width; let baris = [teks];
   if (lebar(teks) > 560 && kata.length > 1) { let b = Infinity; for (let i = 1; i < kata.length; i++) { const d = [kata.slice(0, i).join(' '), kata.slice(i).join(' ')], m = Math.max(...d.map(lebar)); if (m < b) { b = m; baris = d; } } }
-  return baris.map((s, i) => ({ s, w: lebar(s), y: CAP_Y + (i - (baris.length - 1) / 2) * 78 }));
+  const px = Math.floor(74 * Math.min(1, 900 / Math.max(...baris.map(lebar)))); c.font = `italic 800 ${px}px Komik`; // satu kata yang sangat panjang: hurufnya dikecilkan
+  return baris.map((s, i) => ({ s, px, w: lebar(s), y: CAP_Y + (i - (baris.length - 1) / 2) * 78 }));
 }
 const blk = n => N.pemain[n].lapis === 'belakang';
 window.render = t => {
   const a = adeganPada(t), k = kamera(a, t); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  if (k.dekat) { c.save(); c.translate(W / 2, KEPALA_LAYAR); c.scale(k.dorong, k.dorong); c.translate(-W / 2, -KEPALA_LAYAR); c.drawImage(kanvasLatar(a.latar, k.fokus), 0, 0); c.restore(); } else c.drawImage(kanvasLatar(a.latar, null), 0, 0);
+  const f = a.fokus || a.siapa, tampil = (n, s) => { if (!k.dekat) return Math.abs(s.x - W / 2) < W / 2 + (s.jalan ? 340 : 200); if (n === f) return true;
+    return s.pose === 'sodor' && blk(n) !== blk(f) && (s.x - k.fx) * a.orang[f].hadap > 0 && (k.fx - s.x) * s.hadap > W / 2 / k.z + 140 * (N.pemain[n].tinggi || 1); }; // close-up: sendirian, kecuali tangan lawan bicara yang menyodorkan barang lewat meja (badannya sendiri di luar layar)
+  const semua = Object.keys(N.pemain).map(n => [n, orang(a, n, t)]).filter(([n, s]) => tampil(n, s)).sort((p, q) => /sodor|tunjuk/.test(p[1].pose) - /sodor|tunjuk/.test(q[1].pose)); // tangan yang terulur di depan orang sebelahnya
+  const bayangan = (n, s) => { if (k.dekat) return; c.fillStyle = 'rgba(40,28,20,.16)'; c.beginPath(); c.ellipse(s.x, LANTAI + (blk(n) ? -4 : 2), 92 * (N.pemain[n].tinggi || 1), 13, 0, 0, 7); c.fill(); };
+  const mejaBuram = k.dekat && !semua.some(([n]) => blk(n)); // close-up orang di depan meja: mejanya ikut buram seperti latar
+  if (k.dekat) { c.save(); c.translate(W / 2, KEPALA_LAYAR); c.scale(k.dorong, k.dorong); c.translate(-W / 2, -KEPALA_LAYAR); c.drawImage(kanvasLatar(a.latar, k, mejaBuram), 0, 0); c.restore(); } else c.drawImage(kanvasLatar(a.latar, null), 0, 0);
   c.save(); c.translate(k.x, k.y); c.scale(k.z, k.z);
-  const semua = Object.keys(N.pemain).map(n => [n, orang(a, n, t)]).filter(([n, s]) => s.x > -200 && s.x < W + 200 && (!k.dekat || n === (a.fokus || a.siapa) || (s.pose === 'sodor' && blk(n) !== blk(a.fokus || a.siapa)))); // close-up: sendirian, kecuali tangan yang menyodorkan barang lewat meja
-  for (const [n, s] of semua) if (blk(n)) gambarKarakter(c, N.pemain[n].rupa, s, k.z);
-  c.lineCap = c.lineJoin = 'round'; LATAR[a.latar].depan(c);
-  for (const [n, s] of semua) if (!blk(n)) { if (!k.dekat) { c.fillStyle = 'rgba(40,28,20,.16)'; c.beginPath(); c.ellipse(s.x, LANTAI + 2, 92, 13, 0, 0, 7); c.fill(); } gambarKarakter(c, N.pemain[n].rupa, s, k.z); }
+  for (const [n, s] of semua) if (blk(n)) { bayangan(n, s); gambarKarakter(c, N.pemain[n].rupa, s, k.z); }
+  c.lineCap = c.lineJoin = 'round'; if (!mejaBuram) LATAR[a.latar].depan(c);
+  for (const [n, s] of semua) if (!blk(n)) { bayangan(n, s); gambarKarakter(c, N.pemain[n].rupa, s, k.z); }
   c.restore();
   const cap = a.caption?.find(q => t >= q.t && t < q.akhir);
   if (cap) for (const b of caption(cap.teks)) { c.lineWidth = 20; c.strokeStyle = '#0b0b0b'; c.strokeText(b.s, W / 2, b.y); c.fillStyle = '#fff'; c.fillText(b.s, W / 2, b.y); }
@@ -70,11 +87,18 @@ window.PERIKSA = () => { const s = [], no = a => `adegan ${A.indexOf(a) + 1}`;
   for (const a of A) { const dur = a.akhir - a.mulai, tampak = Object.keys(a.orang).map(n => [n, orang(a, n, a.akhir - .02)]).filter(([, o]) => o.x > -200 && o.x < W + 200);
     if (dur > 6.5) s.push(`${no(a)}: ${dur.toFixed(1)} detik tanpa potong; pecah jadi dua adegan`); if (dur < .4) s.push(`${no(a)}: terlalu singkat (${dur.toFixed(2)} detik)`);
     if (a.teks && !a.caption?.length) s.push(`${no(a)}: ada teks tapi tidak ada caption`);
-    for (const q of a.caption || []) { for (const b of caption(q.teks)) if (b.w > 900) s.push(`${no(a)}: caption "${b.s}" terlalu lebar (${Math.round(b.w)} px)`); if (q.akhir - q.t < .3) s.push(`${no(a)}: caption "${q.teks}" hanya ${(q.akhir - q.t).toFixed(2)} detik`); if (/[^\p{L}\p{N} ?%&+=.,\/:-]|(?<!\d)[.,\/:]|[.,\/:](?!\d)/u.test(q.teks)) s.push(`${no(a)}: caption "${q.teks}" berisi tanda baca`); }
-    if (a.kamera !== 'dekat') { for (const [n, o] of tampak) if (o.x < 140 || o.x > W - 140) s.push(`${no(a)}: ${n} terpotong tepi layar (x=${o.x})`); if (a.teks && !tampak.some(([n]) => n === a.siapa)) s.push(`${no(a)}: ${a.siapa} bicara tapi tidak ada di layar`); }
+    for (const q of a.caption || []) { for (const b of caption(q.teks)) if (b.px < 52) s.push(`${no(a)}: caption "${b.s}" terlalu panjang untuk layar; pecah katanya dengan spasi atau tanda hubung`); if (q.akhir - q.t < .3) s.push(`${no(a)}: caption "${q.teks}" hanya ${(q.akhir - q.t).toFixed(2)} detik`); if (/[^\p{L}\p{N} ?%&+=.,\/:-]|(?<!\d)[.,\/:]|[.,\/:](?!\d)/u.test(q.teks)) s.push(`${no(a)}: caption "${q.teks}" berisi tanda baca`); }
+    if (a.kamera !== 'dekat') { for (const [n, o] of tampak) {
+      const [b, d] = lebarBadan(n, o).map(v => Math.round((v - 30) * o.skala)), kiri = o.hadap > 0 ? b : d, kanan = o.hadap > 0 ? d : b; if (o.x < kiri || o.x > W - kanan) s.push(`${no(a)}: ${n} (pose ${o.pose}) terpotong tepi layar (x=${Math.round(o.x)}); pakai x ${kiri}-${W - kanan} atau ganti pose`);
+      const g = TANGAN[poseNyata(o)]; if (g) for (const [m, q] of tampak) if (m !== n && [0, o.benda === 'tas' ? 250 : 0].some(gantung => Math.hypot((o.x + (poseNyata(o) === 'angkat' ? Math.sign(q.x - o.x) : o.hadap) * g[0] * o.skala - q.x) / (400 * q.skala), (KEPALA_Y * q.skala + (g[1] - gantung) * o.skala) / (450 * q.skala)) < 1)) s.push(`${no(a)}: tangan ${n} bertumpuk dengan wajah ${m}; jauhkan posisinya atau ganti pose`); }
+      const i = A.indexOf(a), l = A[i - 1]; if (l && l.kamera !== 'dekat' && l.latar === a.latar) for (const [n, o] of Object.entries(a.orang)) { const x = l.orang[n].x, y = a.siapa === n ? a.dari : o.x; if (x !== y && [x, y].some(v => v > -140 && v < W + 140)) s.push(`${no(a)}: ${n} tiba-tiba pindah dari x=${x} ke x=${y} di depan penonton; pakai "gerak" atau selipkan close-up`); }
+      if (a.gerak) { if (a.gerak.x === a.dari) s.push(`${no(a)}: ${a.siapa} berjalan di tempat; "gerak" x sama dengan posisinya (${a.dari})`); const q = Math.max(1, Math.abs(a.gerak.x - a.dari) / (125 * (N.pemain[a.siapa].tinggi || 1))), cepat = q / a.gerak.lama; if (cepat > 5 || cepat < .7) s.push(`${no(a)}: ${a.siapa} berjalan terlalu ${cepat > 5 ? 'cepat' : 'lambat'} (${Math.round(Math.abs(a.gerak.x - a.dari))} px dalam ${a.gerak.lama} detik); pakai lama sekitar ${Math.max(.3, q / 2.7).toFixed(1)}`); } if (a.teks && !tampak.some(([n]) => n === a.siapa)) s.push(`${no(a)}: ${a.siapa} bicara tapi tidak ada di layar`); }
     const f = a.fokus || a.siapa, fx = a.orang[f].x; if (a.kamera === 'dekat' && (fx < 140 || fx > W - 140)) s.push(`${no(a)}: close-up ke ${f}, tapi ${f} tidak ada di layar (x=${fx}); beri "gerak" dulu di adegan lebar`);
-    if (a.latar === 'warung') for (const [n, o] of tampak) if (blk(n)) { if (o.x > 870) s.push(`${no(a)}: ${n} tertutup toples di meja (x=${o.x}); pakai x 700-860`); if (o.benda && !['sodor', 'angkat', 'mikir'].includes(o.pose)) s.push(`${no(a)}: ${o.benda} di tangan ${n} tertutup meja; pakai pose sodor`); }
-    if (a.kamera !== 'dekat') tampak.sort((p, q) => p[1].x - q[1].x).forEach(([n, o], i, z) => { if (i && o.x - z[i - 1][1].x < 250) s.push(`${no(a)}: ${z[i - 1][0]} dan ${n} bertumpuk (jarak ${Math.round(o.x - z[i - 1][1].x)}, minimal 250)`); }); }
+    if (a.latar === 'warung') for (const [n, o] of tampak) if (blk(n)) { const h = N.pemain[n].tinggi || 1, dari = Math.round(600 + 100 * h), ke = h < .9 ? Math.round(942 - 130 * h) : 870, p = poseNyata(o);
+      if (o.x < 576 - 100 * h) continue; // sudah keluar dari balik meja
+      if (h < .78) s.push(`${no(a)}: wajah ${n} tertutup meja (tinggi ${h}); pakai tinggi 0.8 ke atas atau hapus "lapis"`); else if (o.x < dari || o.x > ke) s.push(`${no(a)}: ${n} ${o.x < dari ? 'terlihat setengah di samping meja' : 'tertutup toples di meja'} (x=${Math.round(o.x)}); pakai x ${dari}-${ke}`);
+      if (o.benda && !['sodor', 'angkat', 'mikir'].includes(p) && (TANGAN[p]?.[1] || 750) * o.skala < 325) s.push(`${no(a)}: ${o.benda} di tangan ${n} tertutup meja; pakai pose sodor`); }
+    if (a.kamera !== 'dekat') tampak.sort((p, q) => p[1].x - q[1].x).forEach(([n, o], i, z) => { { if (!i) return; const [m, q] = z[i - 1], min = Math.round(250 * (o.skala + q.skala) / 2 / SKALA); if (o.x - q.x < min) s.push(`${no(a)}: ${m} dan ${n} bertumpuk (jarak ${Math.round(o.x - q.x)}, minimal ${min})`); } }); }
   c.font = 'italic 800 46px Komik'; if (N.tanda && c.measureText(N.tanda).width > 700) s.push(`tanda "${N.tanda}" terlalu panjang untuk layar`);
   const w = A.filter(a => a.kamera !== 'dekat').length; if (A.length > 5 && (w < 2 || w > A.length * .75)) s.push(`kamera kurang variasi: ${w} lebar dari ${A.length} adegan`);
   return { salah: s, potong: A.map(a => a.mulai), dur: J.dur }; };

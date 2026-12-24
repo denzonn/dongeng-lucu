@@ -24,14 +24,14 @@ for i, (n, j) in enumerate(A):
         if n['sfx'] not in EFEK: sys.exit(f"adegan {i + 1}: sfx '{n['sfx']}' tidak dikenal. Pilihan: {', '.join(EFEK)}")
         x = sfx.norm(EFEK[n['sfx']]()); sfx.add(buf, x, j['mulai'] + .02, .2 if n.get('teks') else .3, 0)   # lebih pelan kalau ada dialog
     if n.get('gerak'):
-        langkah = max(1, round(abs(n['gerak']['x'] - DARI[i]) / 141))   # sama dengan index.html
+        p = N['pemain'][n['siapa']]; langkah = max(1, round(abs(n['gerak']['x'] - DARI[i]) / ((84 if p.get('rupa', {}).get('celana') == 'rok' else 125) * p.get('tinggi', 1))))   # sama dengan index.html
         for k in (np.arange(langkah) + 1) * n['gerak']['lama'] / langkah: sfx.add(buf, sfx.norm(sfx.step()), j['mulai'] + k, .16, 0)
 rng = np.random.default_rng(1); ruang = sfx.lp(rng.standard_normal(len(buf)), 420); buf += (ruang / np.abs(ruang).max() * .006)[:, None]
 if N.get('musik'):  # petikan santai, berhenti saat adegan kaget supaya sunyinya terasa
     akor = [[196, 247, 294], [165, 196, 247], [131, 196, 262], [147, 220, 294]]; bas = [98, 82, 65, 73]; T = .3; m = np.zeros_like(buf)
     for k in range(int(J['dur'] / T)):
         w = k * T
-        if any(a.get('ekspresi') == 'kaget' and j['mulai'] - .05 <= w < j['akhir'] for a, j in A): continue
+        if any('kaget' in [u.get('ekspresi') for u in (a, *a.get('lain', {}).values())] and j['mulai'] - .05 <= w < j['akhir'] for a, j in A): continue
         b = (k // 8) % 4; sfx.add(m, petik(bas[b] * 2 if k % 8 == 4 else bas[b] * 2 if k % 8 == 0 else akor[b][(k * 2) % 3] * 2), w, .05 if k % 4 else .07, .25 if k % 2 else -.25)
     e = sfx.lp(np.abs(suara[:, 0]), 6); m *= (1 - .55 * np.clip(e / .05, 0, 1))[:, None]; buf += m
 buf += suara; buf = np.stack([sfx.limit(buf[:, k]) for k in (0, 1)], 1); buf[-int(.06 * SR):] *= np.linspace(1, 0, int(.06 * SR))[:, None]

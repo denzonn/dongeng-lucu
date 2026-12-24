@@ -29,7 +29,7 @@ export const LATAR = {
   warung: {
     belakang(c) {
       rakWarung(c); lantai(c, '#b9b1a4', '#9d9588'); kotak(c, -200, 1118, 1500, 16, '#8f7354', '#6e5540', 4, 0);
-      c.save(); c.translate(196, 392); c.rotate(-.04); kotak(c, -128, -84, 256, 168, '#f6efdf', '#6a5a48', 4, 4); tulis(c, 'ADA WIFI', 0, -14, 42, '#b04a3a'); tulis(c, '*syarat berlaku', 0, 42, 26, '#6a5a48'); c.fillStyle = '#d9c06a'; c.fillRect(-30, -100, 60, 28); c.restore();
+      c.save(); c.translate(196, 392); c.rotate(-.04); kotak(c, -128, -84, 256, 168, '#f6efdf', '#6a5a48', 4, 4); tulis(c, 'SEDIA KOPI', 0, -14, 35, '#b04a3a'); tulis(c, '*bayar dulu', 0, 42, 26, '#6a5a48'); c.fillStyle = '#d9c06a'; c.fillRect(-30, -100, 60, 28); c.restore();
     },
     depan(c) { // meja kasir, menutup separuh bawah pemain "belakang"
       const g = '#4a3628';

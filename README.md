@@ -46,7 +46,7 @@ Cukup bilang ke agen:
 
 > Buat video lucu 30 detik: anak kos ditagih uang kos. Nama channel saya "kos daily".
 
-Mau menulis sendiri? Salin [`demo/`](styles/sitkom-kartun-dialog/demo/), ubah `naskah.json`, lalu `sh build.sh`. Satu adegan terlihat begini:
+Mau menulis sendiri? Salin [`demo/`](styles/sitkom-kartun-dialog/demo/), ubah `naskah.json`, lalu `sh build.sh` (di Windows lewat Git Bash). Satu adegan terlihat begini:
 
 ```json
 { "siapa": "tini", "teks": "beli kopi dulu.", "kamera": "dekat", "ekspresi": "sebal" }
@@ -66,9 +66,9 @@ python install.py --force   # menimpa versi lama, termasuk suntingan Anda
 
 Di Mac atau Linux, pakai `python3` kalau `python` tidak ada.
 
-Untuk menghapus, hapus `~/.claude/skills/dongeng-lucu/`, `~/lemo-my-styles/sitkom-kartun-dialog/`, dan `~/.sitkom-suara/`.
+Untuk menghapus, hapus `~/.claude/skills/dongeng-lucu/`, `~/lemo-my-styles/sitkom-kartun-dialog/`, dan `~/.sitkom-suara/`, lalu hapus barisnya di `~/lemo-my-styles/README.md`.
 
-Delapan style versi lama sudah tidak ada. Kalau pernah memasangnya, hapus sendiri foldernya di `~/lemo-my-styles/` (`wayang-bayangan-lucu`, `kertas-gunting-nusantara`, `buku-cerita-krayon`, `komik-panel-bergerak`, `stick-figure-doodle`, `batik-relief-candi`, `explainer-berita-flat`, `stickman-viral`). Salinannya masih ada di riwayat git sebelum 24 Desember 2026.
+Delapan style versi lama sudah tidak ada. Kalau pernah memasangnya, hapus sendiri folder dan barisnya di `~/lemo-my-styles/` (`wayang-bayangan-lucu`, `kertas-gunting-nusantara`, `buku-cerita-krayon`, `komik-panel-bergerak`, `stick-figure-doodle`, `batik-relief-candi`, `explainer-berita-flat`, `stickman-viral`). Salinannya masih ada di riwayat git sebelum 24 Desember 2026.
 
 ## Isi repo
 
