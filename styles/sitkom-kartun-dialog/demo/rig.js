@@ -72,8 +72,8 @@ function rambutDepan(c, k) {
 function kumis(c, k) {
   const w = k.warnaBulu;
   if (k.kumis === 'tebal') P(c, 'M108 128 C40 104 -60 126 -110 200 C-66 188 -34 190 -8 186 C40 178 76 172 104 158 C140 168 186 164 228 152 C250 150 276 154 300 158 C262 100 172 96 108 128 Z', w, .9);
-  if (k.kumis === 'tipis') garis(c, 'M96 146 C50 146 0 160 -40 186 M116 144 C160 140 210 146 250 164', 2.4, w);
-  if (k.jenggot) P(c, `M-250 210 C-200 250 -160 330 -90 370 C0 400 170 392 250 330 C300 280 330 200 ${k.wajah === 'kotak' ? '384 130 C384 330 330 560' : '352 130 C350 330 250 560'} 60 566 C-120 566 -230 400 -250 210 Z`, w, .9);
+  if (k.kumis === 'tipis') garis(c, 'M-40 200 C0 174 50 160 106 166 C160 156 210 160 250 178', 2.4, w);
+  if (k.jenggot) { const [xl, xr] = { panjang: [-259, 336], kotak: [-290, 384] }[k.wajah] || [-280, 365]; P(c, `M${xl} 210 C-200 250 -160 330 -90 370 C0 400 170 392 250 330 C300 280 330 200 ${xr} 130 C${xr} 330 ${xr - 80} 560 60 566 C-120 566 ${xl - 12} 400 ${xl} 210 Z`, w, .9); }
 }
 function mata(c, k, e, s) {
   const tertutup = s.kedip, [ax, ay] = [s.lirik?.[0] ?? .5, s.lirik?.[1] ?? 0];
@@ -89,14 +89,15 @@ function mata(c, k, e, s) {
     if (k.bulu) garis(c, i ? `M${x + 80} ${y - 40} L${x + 114} ${y - 62} M${x + 90} ${y - 22} L${x + 124} ${y - 36}` : `M${x - 80} ${y - 38} L${x - 114} ${y - 58} M${x - 92} ${y - 18} L${x - 124} ${y - 30}`, 1.5);
     if (k.kantung) garis(c, `M${x - 70} ${y + 88} C${x - 30} ${y + 108} ${x + 30} ${y + 106} ${x + 66} ${y + 84}`, .8, k.kulitGelap);
   }
-  if (k.kacamata) { for (const [x, y] of [[-86, -4], [214, -36]]) garis(c, elips(x, y, 112, 102), 2.6); garis(c, 'M26 -18 C50 -34 80 -36 102 -30 M-198 -14 L-320 10', 2.6); }
+  if (k.kacamata) { for (const [x, y] of [[-86, -4], [214, -36]]) garis(c, elips(x, y, 112, 102), 2.6); garis(c, 'M26 -18 C50 -34 80 -36 102 -30 M-198 -14 L-290 5', 2.6); }
 }
 function kepala(c, k, s) {
   const e = EKSPRESI[s.ekspresi] || EKSPRESI.netral, w = new Path2D(WAJAH[k.wajah] || WAJAH.bulat);
-  if (k.rambut !== 'kerudung') { P(c, 'M-300 -30 C-352 -96 -424 -50 -416 50 C-410 150 -356 200 -300 172 Z', k.kulitGelap); garis(c, 'M-318 -14 C-376 -40 -396 20 -388 70 C-382 118 -350 140 -326 128 M-352 26 C-338 44 -338 70 -346 90', .7); }
+  const depan = () => { c.save(); if (k.wajah === 'panjang' && k.rambut !== 'kerudung') c.transform(.925, 0, 0, 1, -1, 0); rambutDepan(c, k); c.restore(); }; // muka panjang lebih sempit
+  if (k.rambut !== 'kerudung') { P(c, 'M-300 -30 C-352 -96 -424 -50 -416 50 C-410 150 -356 200 -300 172 L-230 150 L-230 -30 Z', k.kulitGelap); garis(c, 'M-318 -14 C-376 -40 -396 20 -388 70 C-382 118 -350 140 -326 128 M-352 26 C-338 44 -338 70 -346 90', .7); }
   P(c, w, k.kulitGelap, 0);
   c.save(); c.clip(w); c.translate(74, 66); c.scale(.965, .965); P(c, w, k.kulit, 0); c.restore();
-  c.save(); c.clip(w); c.translate(6, 36); bayang = k.kulitGelap; rambutDepan(c, k); bayang = null; c.restore();
+  c.save(); c.clip(w); c.translate(6, 36); bayang = k.kulitGelap; depan(); bayang = null; c.restore();
   P(c, w, null, 1.1);
   if (k.jenggot) kumis(c, { ...k, kumis: null });
   garis(c, 'M116 34 C140 70 166 112 146 134 C136 146 116 146 100 140', 1.05);
@@ -104,60 +105,77 @@ function kepala(c, k, s) {
   mata(c, k, e, s);
   c.save(); c.translate(96, k.kumis === 'tebal' ? 270 : 258); c.rotate(-.05); c.scale(.95, .95); (MULUT[s.mulut] || MULUT[e.mulut])(c); c.restore();
   if (k.kumis) kumis(c, { ...k, jenggot: null });
-  rambutDepan(c, k);
+  depan();
 }
 
-// ---------- tangan ----------
-const POSE = { // [xTangan, yTangan, arahSiku, bentuk, putar] untuk lengan belakang (kiri layar) dan depan
-  turun:   { b: [-292, -650, 1, 'relaks', .06], d: [292, -650, -1, 'relaks', -.06] },
-  tunjuk:  { b: [-292, -650, 1, 'relaks', .06], d: [620, -1130, 1, 'tunjuk', -1.5] },
+// ---------- lengan & tangan ----------
+const POSE = { // [xPergelangan, yPergelangan, arahSiku, bentuk, putar] untuk lengan belakang (kiri layar) dan depan
+  turun:   { b: [-262, -650, 1, 'relaks', .04], d: [262, -650, -1, 'relaks', -.04] },
+  tunjuk:  { b: [-262, -650, 1, 'relaks', .04], d: [590, -1120, 1, 'tunjuk', -1.5] },
   angkat:  { b: [-450, -1290, -1, 'telapak', 2.85], d: [450, -1290, 1, 'telapak', -2.85] },
-  pegang:  { b: [-292, -650, 1, 'relaks', .06], d: [400, -850, 1, 'kepal', -1.35] },
-  sodor:   { b: [-292, -650, 1, 'relaks', .06], d: [640, -1010, 1, 'kepal', -1.5] },
-  pinggang:{ b: [-200, -800, 1, 'kepal', -.9], d: [200, -800, -1, 'kepal', .9] },
-  ketik:   { b: [150, -900, 1, 'kepal', -1.2], d: [370, -940, 1, 'kepal', -1.3] },
-  mikir:   { b: [-60, -880, 1, 'kepal', -1.3], d: [150, -1225, -1, 'kepal', 2.9] },
-  silang:  { b: [170, -985, 1, 'kepal', -1.5], d: [-170, -940, -1, 'kepal', 1.5] },
+  pegang:  { b: [-262, -650, 1, 'relaks', .04], d: [400, -870, 1, 'kepal', -1.45] },
+  sodor:   { b: [-262, -650, 1, 'relaks', .04], d: [600, -1010, 1, 'kepal', -1.5] },
+  pinggang:{ b: [-250, -850, 1, 'kepal', -.9], d: [250, -850, -1, 'kepal', .9] },
+  ketik:   { b: [215, -840, 1, 'kepal', -1.4], d: [360, -935, 1, 'kepal', -1.45] },
+  mikir:   { b: [-60, -880, 1, 'kepal', -1.3], d: [235, -1215, 1, 'tunjuk', 2.95] },
+  silang:  { b: [122, -1002, 1, 'tutup', -1.65], d: [-85, -915, -1, 'kepal', 1.65] },
 };
 export const NAMA_POSE = Object.keys(POSE);
 function siku(sx, sy, hx, hy, a, b, arah) { const dx = hx - sx, dy = hy - sy; let d = Math.hypot(dx, dy); const m = a + b - 4; if (d > m) { hx = sx + dx * m / d; hy = sy + dy * m / d; d = m; } const u = Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d)))), t = Math.atan2(hy - sy, hx - sx) + arah * u; return [sx + Math.cos(t) * a, sy + Math.sin(t) * a, hx, hy]; }
-function telapak(c, k, bentuk) { // pergelangan di (0,0), jari ke +y
-  const w = k.kulit;
-  if (bentuk === 'telapak') { P(c, 'M-40 -6 C-50 30 -56 50 -96 70 C-112 82 -100 104 -80 98 C-62 92 -50 86 -44 84 L-52 164 C-52 184 -26 186 -22 166 L-14 108 L-8 182 C-6 202 20 202 20 182 L18 108 L34 172 C40 190 64 184 60 164 L46 98 L68 140 C78 156 98 144 92 126 L60 54 C52 30 44 10 40 -6 Z', w); return; }
-  if (bentuk === 'tunjuk') { P(c, 'M-40 -6 C-54 30 -58 60 -46 92 C-30 116 6 118 20 104 L22 186 C24 208 54 208 54 186 L56 60 C54 30 46 10 40 -6 Z', w); garis(c, 'M-44 62 C-26 70 -4 70 18 62 M-46 88 C-28 94 -6 94 16 86 M20 104 L20 60', .8); return; }
-  if (bentuk === 'kepal') { P(c, 'M-42 -6 C-64 26 -66 76 -44 100 C-16 122 34 120 52 96 C70 66 62 24 42 -6 Z', w); garis(c, 'M-24 108 L-20 66 M4 114 L6 68 M30 110 L30 66 M-50 46 C-20 66 10 62 34 48', .8); return; }
-  P(c, 'M-42 -6 C-58 40 -56 90 -40 124 C-26 142 -8 136 -4 124 C4 142 26 138 28 120 C44 124 52 108 52 90 C54 50 50 16 42 -6 Z', w); garis(c, 'M-4 124 L-2 84 M28 120 L26 82 M50 40 C40 58 30 70 18 72', .8);
+// anggota badan yang menirus: titik-titik [x, y, setengahLebar] sepanjang a -> sendi b (membulat) -> d
+function ruas(a, b, d, lebar, n = 22) {
+  const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], p1 = mix(a, b, .74), p2 = mix(b, d, .26), o = [];
+  const w = t => { const x = t * (lebar.length - 1), i = Math.min(lebar.length - 2, Math.floor(x)), f = x - i, h = f * f * (3 - 2 * f); return lebar[i] + (lebar[i + 1] - lebar[i]) * h; };
+  for (let i = 0; i <= n * 2; i++) { const t = i / (n * 2); let q; if (t < .37) q = mix(a, p1, t / .37); else if (t > .63) q = mix(p2, d, (t - .63) / .37); else { const v = (t - .37) / .26; q = mix(mix(p1, b, v), mix(b, p2, v), v); } o.push([...q, w(t)]); }
+  return o;
+}
+const sapu = (c, r, warna, tambah = 0) => { c.save(); c.lineCap = 'round'; c.strokeStyle = warna; for (let i = 1; i < r.length; i++) { c.lineWidth = (r[i][2] + tambah) * 2; c.beginPath(); c.moveTo(r[i - 1][0], r[i - 1][1]); c.lineTo(r[i][0], r[i][1]); c.stroke(); } c.restore(); };
+const jari = (c, w, lebar, ...t) => { const p = new Path2D(); p.moveTo(t[0], t[1]); if (t.length > 4) p.quadraticCurveTo(...t.slice(2)); else p.lineTo(t[2], t[3]); c.save(); c.lineCap = 'round'; c.lineWidth = lebar + L * 2; c.strokeStyle = G; c.stroke(p); c.lineWidth = lebar; c.strokeStyle = w; c.stroke(p); c.restore(); };
+// Pergelangan di (0,0), jari ke +y, ibu jari di +x. Urutannya: garis telapak -> jari -> isi telapak, jadi pangkal jari menyatu tanpa sambungan.
+const TELAPAK = 'M-36 -14 C-42 14 -54 34 -54 62 C-54 88 -44 104 -30 106 L32 106 C48 102 55 84 54 60 C53 34 41 14 36 -14 Z';
+function tangan(c, k, bentuk) {
+  const w = k.kulit, isi = new Path2D(TELAPAK), p = new Path2D(TELAPAK); if (bentuk === 'tutup') return; garis(c, p, 2);
+  if (bentuk === 'telapak') { jari(c, w, 25, 36, 40, 84, 60, 104, 98); for (const [x, y, x2, y2] of [[-39, 92, -62, 160], [-14, 98, -22, 186], [13, 98, 16, 190], [38, 90, 52, 166]]) jari(c, w, 25, x, y, x2, y2); }
+  else if (bentuk === 'tunjuk') { for (const [x, y] of [[-39, 122], [-14, 130], [12, 130]]) jari(c, w, 27, x, 90, x, y); jari(c, w, 27, 38, 80, 40, 200); }
+  else if (bentuk === 'kepal') for (const [x, y] of [[-40, 132], [-14, 144], [13, 146], [39, 136]]) jari(c, w, 28, x, 84, x, y);
+  else for (const [x, y, q] of [[-38, 146, -30], [-14, 164, -4], [11, 168, 20], [35, 156, 40]]) jari(c, w, 26, x, 88, x - 4, 128, q, y);
+  P(c, isi, w, 0);
+  if (bentuk === 'relaks') { jari(c, w, 26, 30, 34, 62, 58, 56, 112); c.save(); c.clip(isi); jari(c, w, 26, 26, 28, 26, 30); P(c, elips(22, 22, 36, 28), w, 0); c.restore(); }
+  if (bentuk === 'tunjuk') { jari(c, w, 26, 28, 52, 50, 84, 8, 104); P(c, elips(20, 46, 18, 20), w, 0); }
+  if (bentuk === 'telapak') garis(c, 'M-26 70 C-6 58 20 60 34 74', .7);
 }
 const BENDA = {
   hp: c => { P(c, 'M-56 -20 L56 -20 C66 -20 70 -14 70 -4 L70 176 C70 188 64 194 54 194 L-54 194 C-64 194 -70 188 -70 176 L-70 -4 C-70 -14 -66 -20 -56 -20 Z', '#2b2d33'); P(c, elips(-38, 14, 13, 13), '#565a63', .7); },
-  kopi: c => { P(c, 'M-62 -30 L62 -30 L50 150 L-50 150 Z', 'rgba(236,244,246,.92)'); P(c, 'M-55 22 L55 22 L47 142 L-47 142 Z', '#4b2a18', .7); P(c, 'M-55 22 C-20 34 20 34 55 22 C20 12 -20 12 -55 22 Z', '#7a4a2c', .6); },
+  kopi: c => { c.scale(1.2, 1.2); P(c, 'M-62 -30 L62 -30 L50 150 L-50 150 Z', 'rgba(236,244,246,.92)'); P(c, 'M-55 22 L55 22 L47 142 L-47 142 Z', '#4b2a18', .7); P(c, 'M-55 22 C-20 34 20 34 55 22 C20 12 -20 12 -55 22 Z', '#7a4a2c', .6); },
   uang: c => { P(c, 'M-34 -70 L116 -96 L130 -16 L-20 10 Z', '#c9a06b'); P(c, elips(48, -43, 25, 25), '#e8cfa3', .7); garis(c, 'M-14 -56 L10 -60 M88 -22 L112 -26', .8); },
   tas: c => { garis(c, 'M-30 40 C-40 100 -60 130 -78 160 M30 40 C40 100 60 130 78 160', 1.2); P(c, 'M-92 150 C-116 260 -112 340 -84 384 L84 384 C112 340 116 260 92 150 Z', 'rgba(232,240,246,.9)'); },
 };
 export const NAMA_BENDA = Object.keys(BENDA);
 
-function lengan(c, k, p, sisi, s, benda) {
-  const sx = sisi * 205, sy = -1222, goyang = s.goyang * sisi * 5; const [ex, ey, hx, hy] = siku(sx, sy, p[0], p[1] + goyang, 300, 290, p[2]);
-  if (benda) { // di belakang lengan dan kepalan, supaya terlihat digenggam
-    c.save(); c.translate(hx, hy); c.rotate(p[4]); c.translate(benda === 'uang' ? 6 : 0, benda === 'uang' ? 70 : 40); c.rotate(-p[4]); c.translate(0, { kopi: -130, hp: -90 }[benda] || 0); BENDA[benda](c); c.restore(); }
-  // satu garis luar menerus untuk lengan: hitam dulu, kulit di atasnya
-  const j = new Path2D(); j.moveTo(sx, sy); j.lineTo(ex, ey); j.lineTo(hx, hy);
-  c.save(); c.lineJoin = c.lineCap = 'round'; c.lineWidth = 92 + L * 2; c.strokeStyle = G; c.stroke(j); c.lineWidth = 92; c.strokeStyle = k.lenganPanjang ? k.baju : k.kulit; c.stroke(j); c.restore();
-  lenganBaju(c, k, sx, sy, ex, ey, sisi);
-  if (!k.lenganPanjang && Math.hypot(hx - sx, hy - sy) < 270) { const f = new Path2D(), g = new Path2D(); f.moveTo(ex, ey); f.lineTo(hx, hy); g.moveTo(ex + (sx - ex) * .12, ey + (sy - ey) * .12); g.lineTo(ex, ey); c.save(); c.lineCap = 'round'; c.lineWidth = 92 + L * 2; c.strokeStyle = G; c.stroke(f); c.lineWidth = 92; c.strokeStyle = k.kulit; c.stroke(f); c.stroke(g); c.restore(); }
-  // tangan menutup ujung lengan (tanpa garis di pergelangan)
-  c.save(); c.translate(hx, hy); c.rotate(p[4]);
-  telapak(c, k, benda ? 'kepal' : p[3]); c.fillStyle = k.lenganPanjang ? k.baju : k.kulit; c.fillRect(-43, -30, 86, 36); c.restore();
+const PUSAT = { kopi: [108, -84], hp: [112, -86], uang: [84, 30], tas: [92, -34] };   // titik genggam: jarak ke depan pergelangan, lalu geser tegak
+function lengan(c, k, p, sisi, s, benda, depanSaja) { // depanSaja: hanya lengan bawah dan tangan (di depan wajah atau kerudung)
+  const sx = sisi * 200, sy = -1212, ayun = s.jalan && p[3] === 'relaks' ? Math.sin(s.jalan * TAU) * sisi * -60 * (s.langkah ?? 1) : 0;
+  const [ex, ey, hx, hy] = siku(sx, sy, p[0] + ayun, p[1] + s.goyang * sisi * 5, 300, 290, p[2]), pj = k.lenganPanjang, warna = pj ? k.baju : k.kulit;
+  if (depanSaja) { const M = c.getTransform(), Y = (Math.round(M.d * (k.rambut === 'kerudung' ? -1025 : -1200) + M.f) - M.f) / M.d; c.save(); c.beginPath(); c.rect(-900, -2400, 1800, Y + 2400); c.clip(); } // batas dibulatkan ke piksel: tanpa garis sambungan
+  if (benda) { const [m, y] = PUSAT[benda]; c.save(); if (benda === 'uang') { c.translate(hx, hy); c.rotate(p[4] + 1.5); c.translate(m, y); } else c.translate(hx - Math.sin(p[4]) * m, hy + Math.cos(p[4]) * m + y); BENDA[benda](c); c.restore(); } // di belakang jari, supaya terlihat digenggam
+  const penuh = ruas([sx, sy], [ex, ey], [hx, hy], pj ? [60, 60, 57, 52, 48] : [58, 54, 51, 47, 36]), n = penuh.length >> 1, potong = (i, j = pj ? -4 : undefined) => penuh.slice(i, j); // pangkal lengan tidak digambar: tertutup bahu baju
+  const gambar = r => {
+    const tgn = () => { c.save(); c.translate(hx, hy); c.rotate(p[4]); if ((p[3] === 'relaks' && sisi > 0) || (p[3] === 'telapak' && sisi < 0)) c.scale(-1, 1); tangan(c, k, benda ? 'kepal' : p[3]); c.restore(); };
+    if (pj) tgn(); sapu(c, r, G, L); if (!pj) tgn(); sapu(c, r, warna);
+    if (pj) { c.save(); c.translate(hx, hy); c.rotate(Math.atan2(hy - ey, hx - ex)); P(c, 'M-34 -53 C-26 -20 -26 20 -34 53 L6 55 C16 20 16 -20 6 -55 Z', gelap(k.baju, .9), 1); c.restore(); }
+  };
+  if (depanSaja) { gambar(potong(n)); c.restore(); return; }
+  gambar(potong(pj ? 6 : 11)); const area = lenganBaju(c, k, sx, sy, ex, ey, sisi);
+  if (Math.hypot(hx - sx, hy - sy) < 330) { c.save(); c.clip(area); gambar(potong(n + 6)); c.restore(); sapu(c, potong(n + 8, n + 14), warna, -3); } // terlipat: lengan bawah menutup lengan baju, hanya di dalam bentuk lengan baju
 }
-function lenganBaju(c, k, sx, sy, ex, ey, sisi) { // lengan panjang: hanya bahunya, tanpa ujung lengan
-  const pj = k.lenganPanjang;
-  const a = Math.atan2(ey - sy, ex - sx), nx = -Math.sin(a), ny = Math.cos(a), q = pj ? 170 : 205, r = pj ? 74 : 80, u = pj ? 46 : 84, mx = sx + Math.cos(a) * q, my = sy + Math.sin(a) * q;
-  const isi = new Path2D(); isi.arc(sx, sy, r, a + Math.PI / 2, a - Math.PI / 2); isi.lineTo(mx - nx * u, my - ny * u); isi.quadraticCurveTo(mx + Math.cos(a) * 14, my + Math.sin(a) * 14, mx + nx * u, my + ny * u); isi.closePath();
+function lenganBaju(c, k, sx, sy, ex, ey, sisi) { // dari pangkal leher, turun di bahu, melebar ke ujung lengan; lengan panjang: bahunya saja
+  const pj = k.lenganPanjang, a = Math.atan2(ey - sy, ex - sx), dx = Math.cos(a), dy = Math.sin(a), o = sisi > 0 ? 1 : -1, nx = dy * o, ny = -dx * o; // n = sisi luar lengan
+  const q = pj ? 150 : 176, u = pj ? 62.5 : 78, T = (m, l) => [sx + dx * m + nx * l, sy + dy * m + ny * l].map(v => v.toFixed(1)).join(' ');
+  const atas = `M${sisi * 96} -1318 C${sisi * 150} -1300 ${T(-62, 62)} ${T(4, 72)} C${T(60, 78)} ${T(q - 60, pj ? u + 6 : u - 2)} ${T(q, u)}`, ujung = pj ? `L${T(q, -u)}` : `C${T(q + 16, u * .4)} ${T(q + 16, -u * .4)} ${T(q, -u)}`, dalam = pj ? `L${T(80, -u)}` : `C${T(q - 50, -u + 2)} ${T(120, -72)} ${T(74, -62)}`;
+  const B = (m, l) => T(m + L, l + Math.sign(l) * L), isi = new Path2D(`${atas} ${ujung} ${dalam} L${sisi * 140} -1165 L${sisi * 134} -1290 Z`);
   P(c, isi, k.baju, 0); if (k.motif) motif(c, isi, k);
-  // garis luar: lengkung bahu dari pangkal leher ke sisi luar, turun ke ujung lengan baju, lalu sebagian sisi dalam
-  const tepi = new Path2D(), o = sisi > 0 ? -1 : 1, rad = Math.PI / 180;
-  let a0 = sisi > 0 ? -114 * rad : -66 * rad, a1 = a + o * Math.PI / 2; if (sisi > 0) while (a1 < a0) a1 += TAU; else while (a1 > a0) a1 -= TAU;
-  tepi.arc(sx, sy, r, a0, a1, sisi < 0); tepi.lineTo(mx + o * nx * u, my + o * ny * u); if (pj) tepi.moveTo(mx - o * nx * u, my - o * ny * u); else tepi.quadraticCurveTo(mx + Math.cos(a) * 14, my + Math.sin(a) * 14, mx - o * nx * u, my - o * ny * u); tepi.lineTo(sx - o * nx * r + Math.cos(a) * 70, sy - o * ny * r + Math.sin(a) * 70); garis(c, tepi, 1);
+  garis(c, atas + (pj ? ` M${T(q, -u)}` : ` ${ujung}`) + ` ${dalam}`, 1);
+  return new Path2D(`M${T(-62, 62 + L)} L${B(4, 72)} L${B(60, 78)} L${B(q, u)} ${pj ? '' : `L${B(q + 14, 0)}`} L${B(q, -u)} L${B(74, -62)} L${T(-62, -62 - L)} Z`);
 }
 function motif(c, area, k) { // kawung sederhana untuk baju batik
   c.save(); c.clip(area); c.fillStyle = k.motif; for (let y = -1340; y < -560; y += 92) for (let x = -520; x < 700; x += 92) { const o = (Math.round(y / 92) & 1) * 46; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; c.beginPath(); c.ellipse(x + o + Math.cos(a) * 20, y + Math.sin(a) * 20, 17, 8, a, 0, TAU); c.fill(); } } c.restore();
@@ -165,31 +183,43 @@ function motif(c, area, k) { // kawung sederhana untuk baju batik
 
 // ---------- badan ----------
 function kaki(c, k, s) {
-  const PINGGUL = 'M-218 -800 L218 -800 L180 -560 L24 -560 L0 -610 L-24 -560 L-180 -560 Z'; if (k.celana === 'panjang') garis(c, PINGGUL, 2);
-  const j = s.jalan ? Math.sin(s.jalan * TAU) : 0;
+  const am = s.jalan ? s.langkah ?? 1 : 0, j = Math.sin(s.jalan * TAU || 0) * am, pj = k.celana === 'panjang', rok = k.celana === 'rok', warna = k.warnaCelana;
+  if (pj) garis(c, 'M-208 -800 L-195 -690 M208 -800 L195 -690 M-100 -640 L0 -610 L100 -640', 2);
   for (const i of [-1, 1]) {
-    const px = i * 100, ay = j * i * .34, kx = px + Math.sin(ay) * 350, angkat = s.jalan ? Math.max(0, Math.cos(s.jalan * TAU) * i) * 46 : 0, fx = px + Math.sin(ay) * 640 + (s.jalan ? 0 : i * 14), fy = -46 - angkat;
-    const p = new Path2D(); p.moveTo(px, PINGGUL_Y + 40); p.lineTo(kx, -370); p.lineTo(fx, fy);
-    c.save(); c.lineJoin = 'round'; c.lineCap = 'butt'; const w = k.celana === 'panjang' ? 150 : 104; c.lineWidth = w + L * 2; c.strokeStyle = G; c.stroke(p); c.lineWidth = w; c.strokeStyle = k.celana === 'panjang' ? k.warnaCelana : k.kulit; c.stroke(p); c.restore();
-    c.save(); c.translate(fx, fy);
-    if (k.alas === 'sepatu') { P(c, 'M-62 -30 L56 -30 C96 -10 150 -2 154 30 L154 46 L-66 46 C-74 20 -72 -10 -62 -30 Z', '#33343b'); P(c, 'M-68 30 L156 30 L156 48 L-68 48 Z', '#f0efec', .8); }
-    else { P(c, 'M-54 -34 L52 -34 C70 -10 130 -4 142 18 C146 32 136 38 120 38 L-52 38 C-66 20 -62 -10 -54 -34 Z', k.kulit); c.fillStyle = k.celana === 'panjang' ? k.warnaCelana : k.kulit; c.fillRect(-49, -60, 98, 36); garis(c, 'M136 12 C124 14 116 18 112 26 M112 8 C102 12 96 18 94 26', .7); P(c, 'M-62 36 L148 36 L146 50 L-60 50 Z', '#4a5a78', .8); garis(c, 'M20 34 C36 4 60 -10 84 -8', 2.4, '#2f3d57'); }
-    c.restore();
+    const px = i * (100 - 35 * am), ay = j * i * (rok ? .2 : .3), kx = px + Math.sin(ay) * 350, fx = px + Math.sin(ay) * 640 + i * 14 * (1 - am), fy = -46 - Math.max(0, Math.cos(s.jalan * TAU || 0) * i) * 46 * am - turun(s);
+    const r = ruas([pj ? i * 97 : px, PINGGUL_Y + 40], [kx, -370], [fx, fy + (pj ? 4 : -10)], pj ? [98, 84, 74, 70, 68] : [72, 62, 52, 53, 37]);
+    const alas = () => { c.save(); c.translate(fx, fy);
+      if (k.alas === 'sepatu') { P(c, 'M-62 -30 C-40 -20 -14 -16 6 -16 C28 -16 44 -22 56 -30 C96 -10 150 -2 154 30 L154 46 L-66 46 C-74 20 -72 -10 -62 -30 Z', '#33343b'); P(c, 'M-68 30 L156 30 L156 48 L-68 48 Z', '#f0efec', .8); garis(c, 'M66 -10 L52 8 M88 -1 L74 16', .8, '#cfcfd2'); }
+      else {
+        P(c, 'M-64 34 L150 34 L148 50 L-62 50 Z', '#4a5a78', .8);
+        P(c, 'M-37 -24 L38 -24 C44 -4 72 2 98 4 C104 -4 122 -4 128 6 C146 6 152 34 134 38 L-46 38 C-58 20 -42 0 -37 -24 Z', k.kulit); garis(c, 'M98 6 C104 12 104 20 100 26 M116 12 C120 18 120 24 117 30', .7);
+        garis(c, 'M8 36 C24 14 52 2 82 4 M82 4 C84 14 82 26 78 36', 2.4, '#2f3d57');
+      } c.restore(); };
+    if (pj) { // satu bentuk utuh sampai keliman, lalu dipotong lengkung
+      const h = 68 + L / 2, kel = `C${fx + 30} ${fy + 14} ${fx - 30} ${fy + 14} ${fx - h} ${fy + 4}`;
+      alas(); c.save(); c.clip(new Path2D(`M-900 -900 L900 -900 L900 ${fy + 4} L${fx + h} ${fy + 4} ${kel} L-900 ${fy + 4} Z`)); sapu(c, r, G, L); sapu(c, r, warna); c.restore(); garis(c, `M${fx + h} ${fy + 4} ${kel}`);
+    } else {
+      c.save(); c.beginPath(); c.rect(-900, rok ? -700 : -470, 1800, 900); c.clip(); // kulit paha tidak pernah mengintip dari selangkangan celana
+      sapu(c, r, G, L); if (k.alas !== 'sepatu') alas(); sapu(c, r, k.kulit); if (k.alas === 'sepatu') alas(); c.restore();
+      if (!rok) { garis(c, `M${kx - 20} -352 C${kx - 4} -340 ${kx + 16} -342 ${kx + 28} -354`, .7);
+        const d = px + Math.sin(ay) * 298 - i * 100, t = `M${i * 222} -800 L${i * 238 + d} -432 C${i * 170 + d} -416 ${i * 80 + d} -416 ${i * 22 + d} -430 L0 -600`; P(c, t + ` L${-i * 20} -620 L${-i * 20} -800 Z`, warna, 0); garis(c, t); }
+    }
   }
-  if (k.celana === 'rok') { P(c, 'M-226 -790 C-270 -520 -286 -280 -290 -96 C-120 -66 120 -66 290 -96 C286 -280 270 -520 226 -790 Z', k.warnaCelana); garis(c, 'M-110 -500 C-124 -360 -130 -230 -130 -100 M90 -540 C108 -380 116 -240 116 -96', .8, gelap(k.warnaCelana, .62)); }
-  else if (k.celana !== 'panjang') P(c, 'M-222 -800 L222 -800 L238 -432 C170 -416 80 -416 22 -430 L0 -600 L-22 -430 C-80 -416 -170 -416 -238 -432 Z', k.warnaCelana);
-  else P(c, PINGGUL, k.warnaCelana, 0);
+  if (rok) { P(c, 'M-226 -790 C-270 -520 -286 -280 -290 -96 C-120 -66 120 -66 290 -96 C286 -280 270 -520 226 -790 Z', warna); garis(c, 'M-110 -500 C-124 -360 -130 -230 -130 -100 M90 -540 C108 -380 116 -240 116 -96', .8, gelap(warna, .62)); }
+  else if (pj) P(c, 'M-208 -800 L208 -800 L195 -690 L100 -640 L0 -610 L-100 -640 L-195 -690 Z', warna, 0);
 }
+const turun = s => s.jalan ? 18 * Math.sin(s.jalan * TAU) ** 2 * (s.langkah ?? 1) : 0; // badan turun sedikit saat kaki melebar; telapak tetap di lantai
 function badan(c, k) {
-  P(c, 'M-116 -1310 C-86 -1206 86 -1206 116 -1310 Z', gelap(k.baju, .6), 0);
+  P(c, 'M-96 -1318 C-60 -1352 60 -1352 96 -1318 C70 -1206 -70 -1206 -96 -1318 Z', gelap(k.baju, .6));
   P(c, 'M-72 -1390 L-72 -1280 C-60 -1210 60 -1210 72 -1280 L72 -1390 Z', k.kulitGelap);
-  const t = new Path2D('M-96 -1318 C-160 -1300 -230 -1290 -268 -1230 C-256 -1060 -236 -900 -238 -752 C-120 -728 120 -728 238 -752 C236 -900 256 -1060 268 -1230 C230 -1290 160 -1300 96 -1318 C70 -1232 -70 -1232 -96 -1318 Z');
+  const t = new Path2D('M-96 -1318 C-140 -1290 -200 -1270 -226 -1210 C-224 -1060 -222 -900 -236 -752 C-120 -728 120 -728 236 -752 C222 -900 224 -1060 226 -1210 C200 -1270 140 -1290 96 -1318 C70 -1232 -70 -1232 -96 -1318 Z');
   P(c, t, k.baju, 0); if (k.motif) motif(c, t, k);
   c.save(); c.clip(t); P(c, 'M-300 -1300 L-190 -1300 C-196 -1100 -170 -900 -150 -700 L-300 -700 Z', 'rgba(0,0,0,.13)', 0); P(c, 'M130 -1010 C60 -960 -40 -940 -120 -950 C-30 -920 80 -930 130 -1010 Z M190 -880 C110 -830 0 -810 -90 -820 C20 -786 130 -800 190 -880 Z', gelap(k.baju, .78), 0); c.restore();
   garis(c, t, 1);
+  if (!k.kerah) garis(c, 'M-116 -1310 C-86 -1206 86 -1206 116 -1310', .9);
+  if (k.celemek) for (const i of [-1, 1]) P(c, `M${i * 140} -1130 L${i * 114} -1306 L${i * 92} -1290 L${i * 112} -1130 Z`, gelap(k.celemek, .8));
   if (k.kerah) P(c, 'M-96 -1318 L-128 -1282 L-46 -1196 L0 -1240 L46 -1196 L128 -1282 L96 -1318 C70 -1240 -70 -1240 -96 -1318 Z', gelap(k.baju, .9)), garis(c, 'M0 -1236 L0 -742', .8);
-  else garis(c, 'M-116 -1310 C-86 -1206 86 -1206 116 -1310', .9);
-  if (k.celemek) { P(c, 'M-140 -1130 L140 -1130 L176 -960 L214 -620 C80 -596 -80 -596 -214 -620 L-176 -960 Z', k.celemek); garis(c, 'M-140 -1130 L-104 -1300 M140 -1130 L104 -1300', 3, gelap(k.celemek, .7)); P(c, 'M-86 -880 L86 -880 L78 -748 L-78 -748 Z', gelap(k.celemek, .9), .8); }
+  if (k.celemek) { P(c, 'M-140 -1130 L140 -1130 L176 -960 L214 -620 C80 -596 -80 -596 -214 -620 L-176 -960 Z', k.celemek); P(c, 'M-86 -880 L86 -880 L78 -748 L-78 -748 Z', gelap(k.celemek, .9), .8); }
 }
 
 const BAWAAN = { kulit: '#efcfb2', wajah: 'bulat', rambut: 'rapi', warnaRambut: '#2a2928', baju: '#6d7484', celana: 'pendek', warnaCelana: '#7d7a68', alas: 'sandal', mata: 'bulat' };
@@ -198,14 +228,15 @@ export function gambarKarakter(c, rupa, s, zoom = 1) {
   const k = { ...BAWAAN, ...rupa }; k.kulitGelap ||= gelap(k.kulit, [.97, .89, .79]); k.warnaBulu = k.rambut === 'kerudung' ? '#2a2928' : k.warnaRambut; const z = s.skala * zoom;
   L = Math.max(5, 2.3 / z);                          // wide: garis tidak pernah di bawah 2,3 px
   c.save(); c.lineCap = c.lineJoin = 'round'; c.translate(s.x, s.y); c.scale(s.skala * s.hadap, s.skala);
+  if (s.benda === 'tas' && /mikir|angkat|silang/.test(s.pose)) s = { ...s, pose: 'pegang' }; // tas tidak masuk akal di pose itu
   const pose = POSE[s.pose] || POSE.turun, kep = () => { c.save(); c.translate(0, LEHER_Y + s.naik); c.rotate(s.miring); c.translate(0, KEPALA_Y - LEHER_Y); };
-  c.save(); c.translate(0, 0); if (s.jalan) c.translate(0, -Math.abs(Math.sin(s.jalan * TAU)) * 24);
+  c.save(); c.translate(0, turun(s));
   kep(); rambutBelakang(c, k); c.restore();
   kaki(c, k, s);
   c.save(); c.translate(0, PINGGUL_Y); c.scale(1, 1 + s.napas); c.translate(0, -PINGGUL_Y);
   badan(c, k); c.restore();
-  lengan(c, k, pose.b, -1, s, null); if (s.pose !== 'mikir') lengan(c, k, pose.d, 1, s, s.benda);
+  lengan(c, k, pose.b, -1, s, null); lengan(c, k, pose.d, 1, s, s.benda);
   kep(); kepala(c, k, s); c.restore();
-  if (s.pose === 'mikir') lengan(c, k, pose.d, 1, s, s.benda);
+  if (s.pose === 'mikir' || s.pose === 'angkat') lengan(c, k, pose.d, 1, s, s.benda, true); if (s.pose === 'angkat') lengan(c, k, pose.b, -1, s, null, true);
   c.restore(); c.restore();
 }

@@ -32,15 +32,16 @@ function kanvasLatar(nama, fokus) { const k = nama + fokus; if (simpan.has(k)) r
 const kedip = (n, t) => { const z = Object.keys(N.pemain).indexOf(n) * 17 + 3, i = Math.floor(t / 2.7), m = i * 2.7 + .4 + hash(i, z) * 1.9; return t >= m && t < m + .13; };
 function orang(a, n, t) {
   const p = N.pemain[n], o = a.orang[n], bicara = a.siapa === n && a.mulut && t >= a.ucap && t < a.ucap + a.lama, u = t - a.ucap;
-  let x = o.x, hadap = o.hadap, jalan = 0;
-  if (a.gerak && a.siapa === n) { const k = clamp((t - a.mulai) / a.gerak.lama, 0, 1); x = a.dari + (o.x - a.dari) * k; if (k < 1) { jalan = k * Math.max(1, Math.round(Math.abs(o.x - a.dari) / 141)) / 2 + 1e-4; /* langkah bulat: berhenti dengan kaki rapat */ hadap = Math.sign(o.x - a.dari) || hadap; } }
+  let x = o.x, hadap = o.hadap, jalan = 0, langkah = 1; // langkah: kaki melebar dan merapat pelan di awal dan akhir jalan
+  if (a.gerak && a.siapa === n) { const k = clamp((t - a.mulai) / a.gerak.lama, 0, 1); x = a.dari + (o.x - a.dari) * k; if (k < 1) { const n = Math.max(1, Math.round(Math.abs(o.x - a.dari) / ((p.rupa?.celana === 'rok' ? 84 : 125) * (p.tinggi || 1)))); jalan = k * n / 2 + 1e-4; langkah = Math.min(1, 2 * n * k, 2 * n * (1 - k)); /* langkah bulat: berhenti dengan kaki rapat */ hadap = Math.sign(o.x - a.dari) || hadap; } }
   const m = bicara ? a.mulut[Math.min(a.mulut.length - 1, Math.floor(u * 10))] : null, buka = m && m !== 'M';
   const lihat = n === a.siapa ? a.lawan : a.siapa; let lirik = [.55, 0];
   if (n === a.siapa && a.lirik) lirik = a.lirik; else if (lihat && lihat !== n) lirik = [Math.sign((a.orang[lihat].x - x) * hadap) * .6, 0];
-  const f = Object.keys(N.pemain).indexOf(n) * 1.7, kaget = o.ekspresi === 'kaget';
-  return { x, y: LANTAI, skala: SKALA * (p.tinggi || 1), hadap, jalan, ekspresi: o.ekspresi, pose: o.benda === 'kopi' && o.pose === 'turun' ? 'pegang' : o.pose, benda: o.benda, mulut: m, lirik, t,
+  const f = Object.keys(N.pemain).indexOf(n) * 1.7, kaget = o.ekspresi === 'kaget', diam = .008 * Math.sin(t * 1.3 + f) + (kaget ? .03 : 0);
+  const w = a.siapa === n && a.mulut ? clamp(Math.min(u / .15, (a.lama + .15 - u) / .15), 0, 1) : 0; // kepala beralih halus antara bicara dan diam
+  return { x, y: LANTAI, skala: SKALA * (p.tinggi || 1), hadap, jalan, langkah, ekspresi: o.ekspresi, pose: o.benda === 'kopi' && o.pose === 'turun' ? 'pegang' : o.pose, benda: o.benda, mulut: m, lirik, t,
     kedip: !kaget && t - a.mulai > .4 && a.akhir - t > .15 && (kedip(n, t) || (bicara && u > .5 && Math.floor(u * 2.5) % 7 === 3)), goyang: Math.sin(t * 1.9 + f), napas: .006 * Math.sin(t * 2.3 + f),
-    naik: (buka ? -7 : 0) + 3 * Math.sin(t * 2.1 + f), miring: bicara ? .035 * Math.sin(u * 5.2) + .012 : .008 * Math.sin(t * 1.3 + f) + (kaget ? .03 : 0) };
+    naik: (buka ? -7 : 0) + 3 * Math.sin(t * 2.1 + f), miring: diam + (.035 * Math.sin(u * 5.2) + .012 - diam) * w };
 }
 const adeganPada = t => A.find(a => t < a.akhir) || A[A.length - 1];
 function kamera(a, t) { if (a.kamera !== 'dekat') return { z: 1, x: 0, y: 0, dekat: false }; const f = a.fokus || a.siapa, p = N.pemain[f], fx = a.orang[f].x + 14 * a.orang[f].hadap, fy = LANTAI + KEPALA_Y * SKALA * (p.tinggi || 1), z = ZOOM * (a.dorong ? 1 + .1 * clamp((t - a.mulai) / (a.akhir - a.mulai), 0, 1) : 1); return { z, x: W / 2 - fx * z, y: KEPALA_LAYAR - fy * z, dekat: true, fokus: a.orang[f].x, dorong: z / ZOOM }; }
