@@ -118,7 +118,7 @@ const POSE = { // [xPergelangan, yPergelangan, arahSiku, bentuk, putar] untuk le
   pinggang:{ b: [-250, -850, 1, 'kepal', -.9], d: [250, -850, -1, 'kepal', .9] },
   ketik:   { b: [215, -840, 1, 'kepal', -1.4], d: [360, -935, 1, 'kepal', -1.45] },
   mikir:   { b: [-60, -880, 1, 'kepal', -1.3], d: [235, -1215, 1, 'tunjuk', 2.95] },
-  silang:  { b: [122, -1002, 1, 'tutup', -1.65], d: [-85, -915, -1, 'kepal', 1.65] },
+  silang:  { b: [104, -1022, 1, 'kepal', -1.8, 340], d: [-96, -1014, -1, 'kepal', 1.82, 345] }, // angka ke-6: panjang lengan bawah. Tangan b memegang lengan atas d, tangan d terselip di bawah lengan b
 };
 export const NAMA_POSE = Object.keys(POSE);
 function siku(sx, sy, hx, hy, a, b, arah) { const dx = hx - sx, dy = hy - sy; let d = Math.hypot(dx, dy); const m = a + b - 4; if (d > m) { hx = sx + dx * m / d; hy = sy + dy * m / d; d = m; } const u = Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d)))), t = Math.atan2(hy - sy, hx - sx) + arah * u; return [sx + Math.cos(t) * a, sy + Math.sin(t) * a, hx, hy]; }
@@ -153,16 +153,25 @@ const BENDA = {
 export const NAMA_BENDA = Object.keys(BENDA);
 
 const PUSAT = { kopi: [108, -84], hp: [112, -86], uang: [84, 30], tas: [92, -34] };   // titik genggam: jarak ke depan pergelangan, lalu geser tegak
+const luwes = s => { const m = s.jalan ? s.langkah ?? 1 : 0; return m * m * (3 - 2 * m); }; // 0 = berdiri, 1 = berjalan penuh; tanpa sentakan di awal dan akhir
+// Ayunan jalan: sudut lengan atas dan bawah dicampur dari pose berdiri ke pose jalan, jadi panjang lengan tetap dan luwes=0 persis pose berdiri.
+function ayun([ex, ey, hx, hy], sx, sy, sisi, p, s, benda) {
+  const m = p[3] === 'relaks' ? luwes(s) * (benda ? .2 : 1) : 0; if (!m) return [ex, ey, hx, hy, p[4]];
+  const f = lambat => -sisi * Math.sin(s.jalan * TAU - lambat), a0 = Math.atan2(ey - sy, ex - sx), b0 = Math.atan2(hy - ey, hx - ex); // f: 1 = ke depan, berlawanan dengan kaki sisi yang sama
+  const depan = .05 * sisi + f(0) * (.3 + .1 * f(0)) + (sisi > 0 && !benda ? .5 * (1 - m) * (1 - f(0)) : 0), tekuk = .32 + .2 * f(.5), a = a0 + (Math.PI / 2 - depan - a0) * m, b = b0 + (Math.PI / 2 - depan - tekuk - b0) * m; // siku menekuk saat ke depan, lengan bawah sedikit terlambat; lengan jauh menjauh dulu dari badan saat mulai dan berhenti, supaya bisa pindah ke belakang badan tanpa terpotong
+  ex = sx + Math.cos(a) * 300; ey = sy + Math.sin(a) * 300;
+  return [ex, ey, ex + Math.cos(b) * 290, ey + Math.sin(b) * 290, p[4] + b - b0];
+}
 function lengan(c, k, p, sisi, s, benda, depanSaja) { // depanSaja: hanya lengan bawah dan tangan (di depan wajah atau kerudung)
-  const sx = sisi * 200, sy = -1212, ayun = s.jalan && p[3] === 'relaks' ? Math.sin(s.jalan * TAU) * sisi * -60 * (s.langkah ?? 1) : 0;
-  const [ex, ey, hx, hy] = siku(sx, sy, p[0] + ayun, p[1] + s.goyang * sisi * 5, 300, 290, p[2]), pj = k.lenganPanjang, warna = pj ? k.baju : k.kulit;
-  if (depanSaja) { const M = c.getTransform(), Y = (Math.round(M.d * (k.rambut === 'kerudung' ? -1025 : -1200) + M.f) - M.f) / M.d; c.save(); c.beginPath(); c.rect(-900, -2400, 1800, Y + 2400); c.clip(); } // batas dibulatkan ke piksel: tanpa garis sambungan
-  if (benda) { const [m, y] = PUSAT[benda]; c.save(); if (benda === 'uang') { c.translate(hx, hy); c.rotate(p[4] + 1.5); c.translate(m, y); } else c.translate(hx - Math.sin(p[4]) * m, hy + Math.cos(p[4]) * m + y); BENDA[benda](c); c.restore(); } // di belakang jari, supaya terlihat digenggam
+  const sx = sisi * 200, sy = -1212, [ex, ey, hx, hy, putar] = ayun(siku(sx, sy, p[0], p[1] + s.goyang * sisi * 5, 300, p[5] ?? 290, p[2]), sx, sy, sisi, p, s, benda);
+  const pj = k.lenganPanjang, warna = pj ? k.baju : k.kulit;
+  if (depanSaja) { const M = c.getTransform(), Y = (Math.round(M.d * (s.pose === 'silang' ? -988 : k.rambut === 'kerudung' ? -1025 : -1200) + M.f) - M.f) / M.d; c.save(); c.beginPath(); c.rect(s.pose === 'silang' ? (Math.round(M.a * -90 + M.e) - M.e) / M.a : -900, -2400, 1800, Y + 2400); c.clip(); } // batas dibulatkan ke piksel: tanpa garis sambungan
+  if (benda) { const [m, y] = PUSAT[benda]; c.save(); if (benda === 'uang') { c.translate(hx, hy); c.rotate(putar + 1.5); c.translate(m, y); } else c.translate(hx - Math.sin(putar) * m, hy + Math.cos(putar) * m + y); BENDA[benda](c); c.restore(); } // di belakang jari, supaya terlihat digenggam
   const penuh = ruas([sx, sy], [ex, ey], [hx, hy], pj ? [60, 60, 57, 52, 48] : [58, 54, 51, 47, 36]), n = penuh.length >> 1, potong = (i, j = pj ? -4 : undefined) => penuh.slice(i, j); // pangkal lengan tidak digambar: tertutup bahu baju
   const gambar = r => {
-    const tgn = () => { c.save(); c.translate(hx, hy); c.rotate(p[4]); if ((p[3] === 'relaks' && sisi > 0) || (p[3] === 'telapak' && sisi < 0)) c.scale(-1, 1); tangan(c, k, benda ? 'kepal' : p[3]); c.restore(); };
+    const tgn = () => { c.save(); c.translate(hx, hy); c.rotate(putar); if ((p[3] === 'relaks' && sisi > 0) || (p[3] === 'telapak' && sisi < 0)) c.scale(-1, 1); tangan(c, k, benda ? 'kepal' : p[3]); c.restore(); };
     if (pj) tgn(); sapu(c, r, G, L); if (!pj) tgn(); sapu(c, r, warna);
-    if (pj) { c.save(); c.translate(hx, hy); c.rotate(Math.atan2(hy - ey, hx - ex)); P(c, 'M-34 -53 C-26 -20 -26 20 -34 53 L6 55 C16 20 16 -20 6 -55 Z', gelap(k.baju, .9), 1); c.restore(); }
+    if (pj && p[3] !== 'tutup') { c.save(); c.translate(hx, hy); c.rotate(Math.atan2(hy - ey, hx - ex)); P(c, 'M-34 -53 C-26 -20 -26 20 -34 53 L6 55 C16 20 16 -20 6 -55 Z', gelap(k.baju, .9), 1); c.restore(); }
   };
   if (depanSaja) { gambar(potong(n)); c.restore(); return; }
   gambar(potong(pj ? 6 : 11)); const area = lenganBaju(c, k, sx, sy, ex, ey, sisi);
@@ -228,15 +237,18 @@ export function gambarKarakter(c, rupa, s, zoom = 1) {
   const k = { ...BAWAAN, ...rupa }; k.kulitGelap ||= gelap(k.kulit, [.97, .89, .79]); k.warnaBulu = k.rambut === 'kerudung' ? '#2a2928' : k.warnaRambut; const z = s.skala * zoom;
   L = Math.max(5, 2.3 / z);                          // wide: garis tidak pernah di bawah 2,3 px
   c.save(); c.lineCap = c.lineJoin = 'round'; c.translate(s.x, s.y); c.scale(s.skala * s.hadap, s.skala);
-  if (s.benda === 'tas' && /mikir|angkat|silang/.test(s.pose)) s = { ...s, pose: 'pegang' }; // tas tidak masuk akal di pose itu
+  if (s.benda && (s.pose === 'silang' || s.benda === 'tas' && /mikir|angkat/.test(s.pose))) s = { ...s, pose: 'pegang' }; // tas tidak masuk akal di pose itu; tangan bersedekap tidak memegang apa pun
   const pose = POSE[s.pose] || POSE.turun, kep = () => { c.save(); c.translate(0, LEHER_Y + s.naik); c.rotate(s.miring); c.translate(0, KEPALA_Y - LEHER_Y); };
   c.save(); c.translate(0, turun(s));
   kep(); rambutBelakang(c, k); c.restore();
-  kaki(c, k, s);
-  c.save(); c.translate(0, PINGGUL_Y); c.scale(1, 1 + s.napas); c.translate(0, -PINGGUL_Y);
-  badan(c, k); c.restore();
-  lengan(c, k, pose.b, -1, s, null); lengan(c, k, pose.d, 1, s, s.benda);
+  const tubuh = () => { kaki(c, k, s); c.save(); c.translate(0, PINGGUL_Y); c.scale(1, 1 + s.napas); c.translate(0, -PINGGUL_Y); badan(c, k); c.restore(); }, m = luwes(s);
+  tubuh();
+  if (m && pose.d[3] === 'relaks' && !s.benda) { // berjalan: lengan jauh di belakang badan. Badan digambar ulang di atasnya dari ketiak ke bawah; batasnya bergeser ke luar (dibulatkan ke piksel), jadi urutan tidak meloncat
+    const M = c.getTransform(), X = (Math.round(M.a * (100 + 300 * Math.min(1, m * 2)) + M.e) - M.e) / M.a;
+    lengan(c, k, pose.d, 1, s, null); c.save(); c.beginPath(); c.rect(-900, -1180, 900 + X, 1320); c.clip(); tubuh(); c.restore(); lengan(c, k, pose.b, -1, s, null);
+  } else if (s.pose === 'silang') { lengan(c, k, k.rambut === 'kerudung' ? [0, -1002, -1, 'tutup', 0, 228] : pose.d, 1, s, null); lengan(c, k, pose.b, -1, s, null); } // bersedekap: lengan b di atas; di bawah kerudung tangan d tersembunyi penuh
+  else { lengan(c, k, pose.b, -1, s, null); lengan(c, k, pose.d, 1, s, s.benda); }
   kep(); kepala(c, k, s); c.restore();
-  if (s.pose === 'mikir' || s.pose === 'angkat') lengan(c, k, pose.d, 1, s, s.benda, true); if (s.pose === 'angkat') lengan(c, k, pose.b, -1, s, null, true);
+  if (s.pose === 'mikir' || s.pose === 'angkat') lengan(c, k, pose.d, 1, s, s.benda, true); if (s.pose === 'angkat' || s.pose === 'silang' && k.rambut === 'kerudung') lengan(c, k, pose.b, -1, s, null, true);
   c.restore(); c.restore();
 }
