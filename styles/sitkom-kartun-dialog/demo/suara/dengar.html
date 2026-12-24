@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pilihan suara tokoh</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;background:#f6efe2;color:#2a2622}h1{font-size:26px;margin:0}li{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid #d9cdb8}ul{list-style:none;padding:0}b{width:90px}span{flex:1 1 200px}audio{height:36px;width:270px;max-width:100%}</style>
+<h1>Pilihan suara tokoh</h1><p>Dengarkan, lalu sebutkan nama suara untuk tiap tokoh. Mau suara sendiri? Rekam 6–20 detik bicara biasa.</p><ul id="d"></ul>
+<script>
+for (const [n, k] of Object.entries({ pemuda: 'pria muda, santai', cempreng: 'pria muda, tinggi dan cerewet', malas: 'pria muda, mengantuk dan datar', kalem: 'pria 30-an, tenang dan sopan', bapak: 'bapak-bapak, berat dan agak galak', 'pak-rt': 'bapak 50-an, lantang dan resmi', kakek: 'kakek, serak dan pelan',
+  pemudi: 'wanita muda, ceria', judes: 'wanita muda, sinis dan datar', ibu: 'ibu-ibu, tegas', nenek: 'nenek, serak dan pelan', anak: 'anak kecil, polos' }))
+  d.insertAdjacentHTML('beforeend', `<li><b>${n}</b><span>${k}</span><audio controls preload="none" src="${n}.mp3"></audio></li>`);
+</script></html>

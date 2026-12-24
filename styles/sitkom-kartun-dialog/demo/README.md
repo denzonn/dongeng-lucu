@@ -17,7 +17,7 @@ Di Windows, jalankan di Git Bash. Pertama kali, `build.sh` mengunduh mesin suara
 | `latar` | `warung` atau `teras` (bisa juga per adegan) |
 | `musik` | `true` / `false` |
 | `pemain.<nama>` | `x` wajib (140–940; di luar layar misalnya -220 atau 1300 = belum masuk), `hadap` 1 kanan / -1 kiri, `tinggi` 0.6–1.3 (1 = biasa), `lapis: "belakang"` = di belakang meja warung, `suara`, `rupa` |
-| `suara` | `nada` tinggi suara, `badan` besar tubuh (semitone), `tempo` di atas 1 = lebih pelan. Pria -5/-4 tempo 1.05, bapak -8/-6 tempo 1.15, perempuan 0.5/0 tempo 1 |
+| `suara` | suara tokoh: `{ "pakai": "bapak", "gaya": "flat, annoyed" }` (lihat [Suara tokoh](#suara-tokoh)). Atau suara dasar: `nada` tinggi suara, `badan` besar tubuh (semitone), `tempo` di atas 1 = lebih pelan. Pria -5/-4 tempo 1.05, bapak -8/-6 tempo 1.15, perempuan 0.5/0 tempo 1 |
 
 `rupa`: `wajah` bulat, panjang, kotak · `rambut` rapi, poni, acak, panjang, kerudung, peci, topi, botak · `kumis` tebal, tipis · `mata` bulat, titik · `celana` pendek, panjang, rok · `alas` sandal, sepatu · `true` untuk `jenggot`, `kacamata`, `bulu` (mata), `alisTebal`, `keriput`, `kantung` (mata), `lenganPanjang`, `kerah` · warna `#rrggbb` untuk `kulit`, `warnaRambut`, `warnaTopi`, `baju`, `warnaCelana`, `celemek`, `aksen` (pita peci, peniti kerudung) · `motif` warna batik, mengikuti baju sampai ujung lengan. Dengan kerudung, `wajah` tidak berpengaruh dan `warnaRambut` adalah warna kerudungnya.
 
@@ -39,25 +39,23 @@ Tiap `adegan` = satu potongan kamera:
 | `kepada`, `fokus` | siapa yang diajak bicara; siapa yang disorot close-up (bawaan: yang bicara) |
 | `ucap` | ejaan khusus untuk mesin suara |
 | `ulang` | angka 1, 2, 3… = minta pengucapan lain untuk kalimat yang kurang jelas |
-| `gaya` | cara bicara untuk pemain bersuara Gemini, misalnya `"berbisik panik"`; mengganti `gaya` pemain di adegan ini |
-| `rekaman` | file suara sendiri, misalnya `"suara/jono1.wav"`; mulut dan caption mengikuti rekaman. `teks` tetap diisi |
+| `gaya` | nada bicara khusus kalimat ini, untuk pemain bersuara tokoh, misalnya `"whispering, panicked"` |
+| `rekaman` | file suara sendiri, misalnya `"rekaman/jono1.wav"`; mulut dan caption mengikuti rekaman. `teks` tetap diisi |
 
 Angka ditulis biasa: `Rp50.000`, `3,5 kilo`, `50%`, `jam 07.30`, `2-3 hari`, `17/8/2026`, nomor telepon; singkatan umum (kg, dll) juga. Beri titik sebelum harga (`kopinya satu. Rp5.000`) supaya ada jeda. Hindari "wa" dan "hp" di kalimat kunci; mesin suara sulit mengucapkannya.
 
 Ekspresi, pose, benda, dan posisi **terbawa** ke adegan berikutnya sampai diubah. Di close-up hanya yang disorot yang terlihat, ditambah tangan yang `sodor` dari seberang meja. Pemain di belakang meja warung: x 700–860, dan pakai pose `sodor` untuk menunjukkan barang.
 
-## Suara Gemini (pilihan, online)
+## Suara tokoh
 
-Lebih hidup daripada suara bawaan, tetapi butuh internet dan kunci API Google.
+Lebih alami daripada suara dasar, tanpa kunci API dan tanpa akun. Semuanya dibuat di komputer sendiri dengan VoxCPM2 (Apache-2.0, boleh untuk video komersial).
 
-1. Buat kunci di <https://aistudio.google.com/apikey>, lalu simpan sebagai teks di `~/.sitkom-suara/gemini.key` (atau isi variabel `GEMINI_API_KEY`). Jangan taruh di folder film atau repo.
-2. Di naskah, beri pemain `"suara": { "gemini": "Puck", "gaya": "santai, wajah datar" }`. `nada`, `badan`, dan `tempo` tidak berlaku di sini. Pemain lain boleh tetap memakai suara bawaan.
+- **Pilih yang sudah ada**: pemuda, cempreng, malas, kalem, bapak, pak-rt, kakek, pemudi, judes, ibu, nenek, anak. Dengarkan di [`suara/dengar.html`](suara/dengar.html), lalu tulis `"suara": { "pakai": "bapak" }`.
+- **Atau tiru sampel**: taruh rekaman bicara 6–20 detik (satu orang, tanpa musik; wav, mp3, m4a, atau ogg dari WhatsApp) di folder film, lalu tulis `"suara": { "pakai": "sampel/budi.m4a" }`. Bicara biasa saja, tidak perlu mengeja huruf. Hanya suara sendiri atau orang yang mengizinkan.
+- `gaya` boleh diisi untuk mengatur nada bicaranya; paling manjur dalam bahasa Inggris, singkat.
+- Kalimat kurang pas? Tambahkan `"ulang": 1` di adegannya. Kalimat lain tidak dibuat ulang.
 
-Nama suara: Zephyr, Puck, Charon, Kore, Fenrir, Leda, Orus, Aoede, Callirrhoe, Autonoe, Enceladus, Iapetus, Umbriel, Algieba, Despina, Erinome, Algenib, Rasalgethi, Laomedeia, Achernar, Alnilam, Schedar, Gacrux, Pulcherrima, Achird, Zubenelgenubi, Vindemiatrix, Sadachbia, Sadaltager, Sulafat. Dengarkan contohnya di <https://aistudio.google.com/generate-speech>. Kalimat yang sudah jadi disimpan di `out/suara`, jadi build ulang tidak memakai jatah lagi; `ulang` meminta pengucapan baru.
-
-**Meniru suara sendiri** (perlu akun Gemini berbayar): rekam contoh bicara 10–30 detik, lalu orang yang sama merekam kalimat "Saya pemilik suara ini dan saya menyetujui Google menggunakan suara ini untuk membuat model suara sintetis." Jalankan `python suara.py --tiru contoh.wav persetujuan.wav` dengan Python di `~/.sitkom-suara/venv`, lalu tulis id yang muncul di `"gemini"`. Hanya untuk suara orang dewasa yang setuju.
-
-Di akun gratis, Google boleh memakai teks yang dikirim untuk mengembangkan produknya. Baca [ketentuannya](https://ai.google.dev/gemini-api/terms) sebelum memakai suaranya untuk video komersial.
+Pertama kali dipakai, `build.sh` memasangnya sendiri: sekitar 14 GB, 10–30 menit. Kartu grafis NVIDIA dengan memori 8 GB sangat disarankan; tanpa itu jauh lebih lama. Drive utama penuh? Isi `SITKOM_SUARA=/d/sitkom-suara` saat menjalankan build.
 
 ## Batas yang diperiksa build
 

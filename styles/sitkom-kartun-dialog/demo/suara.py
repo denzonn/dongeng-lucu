@@ -1,7 +1,6 @@
 """Memeriksa naskah.json, lalu membuat suara tiap dialog + jadwal film  ->  out/suara/*.wav, out/jadwal.json
-Suara: Piper (offline), atau Gemini (online) untuk pemain dengan "suara": {"gemini": "Puck"}. Baris dengan "rekaman": "suara/nama.wav" memakai rekaman sendiri.
-Tiru suara sendiri di Gemini: python suara.py --tiru contoh.wav persetujuan.wav      Uji: python suara.py --uji"""
-import base64, difflib, hashlib, json, os, re, shutil, subprocess, sys, time, unicodedata, urllib.error, urllib.request, wave
+Suara: Piper (offline), atau VoxCPM2 (offline, lihat vo.py) untuk pemain dengan "suara": {"pakai": "bapak"} atau {"pakai": "sampel/budi.m4a"}. Baris dengan "rekaman": "suara/nama.wav" memakai rekaman sendiri. Uji: python suara.py --uji"""
+import difflib, hashlib, json, os, re, shutil, subprocess, sys, unicodedata, wave
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
@@ -22,6 +21,7 @@ UCAPAN = {'password': 'pas word', 'wifi': 'waifai', 'rt': 'er te', 'rw': 'er we'
 SERUAN = (('h?m{2,}|hm+', 'hem'), ('p?s{2,}t+', 'syut'), ('b+r{2,}', 'ber'), ('g+r{2,}', 'ger'), ('(ck)+', 'cek cek'))      # tanpa huruf vokal, mesin suara mengejanya "ha em em"
 E_AKHIR = r'(?<!\S)(?![ks]ˈ?ə(?!\w))(\S+)ə(?!\w)'      # "e" di ujung kata dibaca e, bukan e pepet: sate, tempe, hape (kecuali "ke" dan "se")
 MULUT = {'a': 'A', 'i': 'I', 'e': 'I', 'u': 'U', 'o': 'O', 'm': 'M', 'b': 'M', 'p': 'M', 's': 'E', 'c': 'E', 'j': 'E', 'z': 'E', 'y': 'I', 'w': 'U', 'f': 'I', 'v': 'I'}
+SINGKAT = set('rt rw hp ga gak dll dst dsb kg km cm gr gb mb ml yg dgn tdk sdh blm jg utk krn bgt sy tp gpp jgn'.split())
 BULAN = 'januari februari maret april mei juni juli agustus september oktober november desember'.split()
 TELEPON = r'(?:\+62|0\d{2,3})(?:[ -]?\d{2,4}){2,3}\b'
 SATUAN = 'nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas'.split()
@@ -107,9 +107,13 @@ RUPA = {'wajah': ['bulat', 'panjang', 'kotak'], 'rambut': ['rapi', 'poni', 'acak
         **dict.fromkeys(['jenggot', 'kacamata', 'bulu', 'alisTebal', 'keriput', 'kantung', 'lenganPanjang', 'kerah'], YA), **dict.fromkeys(['kulit', 'warnaRambut', 'warnaTopi', 'baju', 'warnaCelana', 'celemek', 'aksen'], 'warna'), 'motif': TEKS}
 NASKAH = {'judul': TEKS, 'tanda': TEKS, 'latar': TEKS, 'musik': (bool,), 'pemain': (dict,), 'adegan': (list,)}
 PEMAIN = {'x': ANGKA, 'hadap': [1, -1], 'tinggi': (.6, 1.3), 'lapis': ['depan', 'belakang'], 'suara': (dict,), 'rupa': (dict,)}
-SUARA = {'nada': (-14, 12), 'badan': (-10, 8), 'tempo': (.6, 1.8), 'gemini': TEKS, 'gaya': TEKS}
+SUARA = {'nada': (-14, 12), 'badan': (-10, 8), 'tempo': (.6, 1.8), 'pakai': TEKS, 'gaya': TEKS}
 UBAH = {'x': ANGKA, 'hadap': [1, -1], 'ekspresi': TEKS, 'pose': TEKS, 'benda': (str, type(None))}
 ADEGAN = {**UBAH, 'siapa': TEKS, 'teks': TEKS, 'ucap': TEKS, 'rekaman': TEKS, 'diam': (.1, 6), 'jeda': (0, 4), 'sesudah': (0, 4), 'kamera': ['lebar', 'dekat'], 'dorong': YA, 'latar': TEKS, 'sfx': SFX, 'lirik': (list,), 'gerak': (dict,), 'lain': (dict,), 'kepada': TEKS, 'fokus': TEKS, 'ulang': (int,), 'gaya': TEKS}
+
+def contoh(nama):
+    """Nama suara di folder suara/, atau berkas sampel sendiri di folder film."""
+    return next((q for q in (SINI / 'suara' / f'{nama}.mp3', SINI / nama) if q.is_file()), None)
 
 def validasi(N):
     salah = []
@@ -132,8 +136,9 @@ def validasi(N):
         if isinstance(p, dict):
             if 'x' not in p: salah.append(f'pemain {n}: "x" (posisi) belum diisi')
             cek(p.get('suara', {}), SUARA, f'pemain {n}, suara'); u = p['suara'] if isinstance(p.get('suara'), dict) else {}
-            if 'gemini' in u and {'nada', 'badan', 'tempo'} & set(u): salah.append(f'pemain {n}, suara: "nada", "badan", dan "tempo" hanya untuk suara bawaan; untuk Gemini pakai "gaya"')
-            if 'gaya' in u and 'gemini' not in u: salah.append(f'pemain {n}, suara: "gaya" butuh "gemini"')
+            if 'pakai' in u and {'nada', 'badan', 'tempo'} & set(u): salah.append(f'pemain {n}, suara: "nada", "badan", dan "tempo" hanya untuk suara dasar; bersama "pakai" gunakan "gaya"')
+            if 'gaya' in u and 'pakai' not in u: salah.append(f'pemain {n}, suara: "gaya" butuh "pakai"')
+            if isinstance(u.get('pakai'), str) and not contoh(u['pakai']): salah.append(f"pemain {n}: suara \"{u['pakai']}\" tidak ada; pilih salah satu: {', '.join(q.stem for q in sorted((SINI / 'suara').glob('*.mp3')))}, atau tulis lokasi file sampel di folder film ini")
             cek(p.get('rupa', {}), RUPA, f'pemain {n}, rupa')
     for i, a in enumerate(daftar, 1):
         di = f'adegan {i}'; cek(a, ADEGAN, di)
@@ -147,7 +152,7 @@ def validasi(N):
             if 'diam' in a: salah.append(f'{di}: "diam" hanya untuk adegan tanpa "teks"; hening sebelum/sesudah bicara pakai "jeda" atau "sesudah"')
         elif 'teks' not in a and 'diam' not in a: salah.append(f'{di}: isi "teks" atau "diam"')
         if isinstance(a.get('ucap'), str) and not pecah(a['ucap']): salah.append(f'{di}: "ucap" tidak berisi kata; hapus saja kalau tidak perlu')
-        if 'gaya' in a and isinstance(orang.get(a.get('siapa') if isinstance(a.get('siapa'), str) else None), dict) and 'gemini' not in (orang[a['siapa']].get('suara') or {}): salah.append(f'{di}: "gaya" hanya untuk pemain dengan suara "gemini"')
+        if 'gaya' in a and isinstance(a.get('siapa'), str) and isinstance(orang.get(a['siapa']), dict) and 'pakai' not in (orang[a['siapa']].get('suara') or {}): salah.append(f'{di}: "gaya" hanya untuk pemain yang suaranya memakai "pakai"')
         if isinstance(a.get('ulang'), int) and not 0 <= a['ulang'] <= 99: salah.append(f'{di}: "ulang" harus 0 sampai 99')
         if 'rekaman' in a and 'teks' not in a: salah.append(f'{di}: "rekaman" butuh "teks" untuk caption')
         if isinstance(a.get('rekaman'), str) and not (SINI / a['rekaman']).is_file(): salah.append(f"{di}: rekaman {a['rekaman']} tidak ditemukan; taruh di folder film ini: {SINI}")
@@ -175,7 +180,11 @@ def baca(p):
 TEPI = 'silenceremove=start_periods=1:start_threshold=-42dB,areverse'
 RAPI = f'highpass=f=80,loudnorm=I=-17:TP=-2:LRA=7,{TEPI},{TEPI}'
 
-def kapital(t): return re.sub(r'(?<=[.?] )[a-z]', lambda m: m[0].upper(), t)      # tanpa huruf besar, Piper tidak berhenti di antara dua kalimat
+def kapital(t): return re.sub(r'(?<=[.?!] )[a-z]', lambda m: m[0].upper(), t)      # tanpa huruf besar, Piper tidak berhenti di antara dua kalimat
+
+def lisan(t):
+    """Teks untuk suara tokoh: angka dan singkatan dieja, kata lain dan tanda bacanya dibiarkan apa adanya."""
+    t = ' '.join(ucapkan(w) + ('!' if re.search(r'!\W*$', w) and '?' not in w else '') if re.search(r'\d', w) or re.sub(r'\W', '', w.lower()) in SINGKAT else w for w in pecah(t)); return kapital(t[:1].upper() + t[1:]).replace('.!', '!')
 
 def rekam(f, ke, di):
     """Rekaman sendiri -> bersih. Hening dan derau ruangan di kedua ujung dicari di suara aslinya; sesudah disamakan kerasnya, derau ikut naik dan sulit dibedakan."""
@@ -199,38 +208,24 @@ def buat(teks, s, ke, ulang=0):
     else: print('  ! ffmpeg tanpa rubberband: tinggi suara hanya mengikuti "badan"')
     ffmpeg('-i', mentah, '-af', ','.join(rantai + [RAPI]), '-ar', SR, '-ac', 1, ke=ke); mentah.unlink()
 
-GEMINI, MODEL = 'https://generativelanguage.googleapis.com/v1beta/', 'gemini-3.8-flash-tts'
-def gemini(jalur, isi):
-    """Kunci API dibaca dari GEMINI_API_KEY atau berkas gemini.key di folder suara; jangan pernah menaruhnya di folder film atau repo."""
-    f = RUMAH / 'gemini.key'; kunci = (os.environ.get('GEMINI_API_KEY') or (f.read_text('utf-8-sig') if f.is_file() else '')).strip()
-    if not kunci: sys.exit(f'Kunci Gemini belum ada. Buat di https://aistudio.google.com/apikey lalu simpan sebagai teks di {f}')
-    for coba in range(4):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(GEMINI + jalur, json.dumps(isi).encode(), {'x-goog-api-key': kunci, 'Content-Type': 'application/json'}), timeout=120) as r: return json.load(r)
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 503) and coba < 3: print(f'  Gemini sibuk atau kena batas ({e.code}); coba lagi dalam {15 * (coba + 1)} detik...', flush=True); time.sleep(15 * (coba + 1)); continue
-            teks = e.read().decode('utf8', 'replace')
-            try: teks = json.loads(teks)['error']['message']
-            except (ValueError, KeyError, TypeError): pass
-            sys.exit(f"Gemini menolak ({e.code}): {teks[:300]}" + ('\nJatah habis: ulangi nanti. Kalimat yang sudah jadi tersimpan dan tidak diminta ulang.' if e.code == 429 else ''))
-        except (urllib.error.URLError, TimeoutError) as e: sys.exit(f"Gemini tidak bisa dihubungi: {getattr(e, 'reason', e)}. Periksa internet, lalu ulangi")
-
-def buat_gemini(teks, suara, gaya, ke):
-    bagian = {'type': 'text', 'text': teks} | ({'annotations': [{'type': 'speech_metadata', 'style': gaya}]} if gaya else {})
-    r = gemini('interactions', {'model': MODEL, 'input': [{'type': 'user_input', 'content': [bagian]}], 'response_format': {'type': 'audio'}, 'generation_config': {'speech_config': [{'voice': suara}]}})
-    data = [c['data'] for q in r.get('steps', []) for c in q.get('content') or [] if c.get('type') == 'audio' and c.get('data')]
-    if not data: sys.exit(f'Gemini tidak mengirim suara untuk "{teks}"; ubah kalimatnya sedikit lalu ulangi')
-    mentah = ke.with_suffix('.mentah.wav'); mentah.write_bytes(base64.b64decode(data[-1])); ffmpeg('-i', mentah, '-af', f'aresample={SR},{RAPI}', '-ar', SR, '-ac', 1, ke=ke); mentah.unlink()
-
-def tiru(contoh, setuju):
-    """Contoh bicara 10-30 detik + rekaman kalimat persetujuan dari orang yang sama -> suara tiruan di Gemini (perlu akun berbayar)."""
-    def kirim(f):
-        w = RUMAH / 'tiru.wav'; RUMAH.mkdir(parents=True, exist_ok=True); ffmpeg('-i', f, '-map', '0:a:0', '-ar', 24000, '-ac', 1, ke=w, untuk=f'{f} tidak bisa dibaca'); d, n = base64.b64encode(w.read_bytes()).decode(), len(baca(w)) / 24000; w.unlink(); return {'mime_type': 'audio/wav', 'data': d}, n
-    (a, lama), (b, _) = kirim(contoh), kirim(setuju)
-    if not 10 <= lama <= 30: sys.exit(f'contoh suara {lama:.1f} detik; harus 10 sampai 30 detik')
-    r = gemini('voices', {'store': True, 'voice': {'model': MODEL, 'type': 'replicated', 'replicated': {'source_audio': a, 'consent_audio': b}}}); v = r.get('replicated_voice') or r.get('voice') or r
-    if not v.get('id'): sys.exit('Gemini tidak mengirim id suara; ulangi')
-    print(f"Suara jadi. Tulis di naskah.json: \"suara\": {{ \"gemini\": \"{v['id']}\" }}")
+def tokoh(tugas, out):
+    """Semua kalimat bersuara tokoh dibuat sekaligus, supaya modelnya cukup dimuat sekali."""
+    vox = RUMAH / 'vox'; py = next((q for q in (vox / 'venv/Scripts/python.exe', vox / 'venv/bin/python') if q.is_file()), None)
+    if not py or not (vox / 'siap').is_file(): sys.exit('mesin suara tokoh belum terpasang; jalankan lewat build.sh')
+    siap = {}
+    for k in tugas:
+        f = k['contoh']
+        if f not in siap:
+            w = out / (hashlib.sha1(str(f).encode()).hexdigest()[:12] + '.contoh.wav'); ffmpeg('-i', f, '-map', '0:a:0', '-af', f'aresample=16000,highpass=f=60,{TEPI},{TEPI},loudnorm=I=-20:TP=-2,aresample=16000', '-t', 20, '-ac', 1, ke=w, untuk=f'sampel {f.name} tidak bisa dibaca'); siap[f] = w
+            with wave.open(str(w)) as q: d = q.getnframes() / q.getframerate()
+            if d < 3: sys.exit(f'sampel {f.name} hanya berisi {d:.1f} detik suara; rekam 6 sampai 20 detik bicara biasa')
+    daftar = out / 'tugas.json'; daftar.write_text(json.dumps([{**k, 'contoh': str(siap[k['contoh']]), 'ke': str(k['ke'].with_suffix('.mentah.wav'))} for k in tugas]), 'utf8')
+    print(f'Membuat {len(tugas)} kalimat dengan suara tokoh...', flush=True); p = subprocess.Popen([str(py), str(SINI / 'vo.py'), str(daftar)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf8', errors='replace', env={**os.environ, 'SITKOM_SUARA': str(RUMAH), 'PYTHONUTF8': '1'}); log = []
+    for b in p.stdout:
+        log.append(b)
+        if b.startswith('SUARA '): print('  ' + b[6:], end='', flush=True)
+    if p.wait(): sys.exit('mesin suara tokoh berhenti:\n' + ''.join(log[-8:]))
+    for k in tugas: m = k['ke'].with_suffix('.mentah.wav'); ffmpeg('-i', m, '-af', f'aresample={SR},{RAPI}', '-ar', SR, '-ac', 1, ke=k['ke']); m.unlink()
 
 def selaraskan(kata, x):
     """Huruf -> waktu: huruf dibagi rata di atas bagian yang bersuara (jeda dilewati)."""
@@ -265,15 +260,20 @@ def main():
     except json.JSONDecodeError as e: sys.exit(f'naskah.json rusak di baris {e.lineno}, kolom {e.colno}: biasanya koma kurang/lebih atau tanda kutip belum ditutup')
     salah = validasi(N)
     if salah: sys.exit('NASKAH BERMASALAH:\n- ' + '\n- '.join(salah))
-    out = SINI / 'out' / 'suara'; out.mkdir(parents=True, exist_ok=True); t, jadwal = 0.0, []
+    out = SINI / 'out' / 'suara'; out.mkdir(parents=True, exist_ok=True); t, jadwal = 0.0, []; vo, tugas = {}, {}
+    for i, a in enumerate(N['adegan'], 1):      # kalimat dengan suara tokoh yang belum pernah dibuat
+        s = N['pemain'][a['siapa']].get('suara', {})
+        if 'teks' in a and s.get('pakai') and not a.get('rekaman'):
+            f, teks, gaya, u = contoh(s['pakai']), lisan(a.get('ucap', a['teks'])), a.get('gaya', s.get('gaya', '')), a.get('ulang', 0)
+            vo[i] = p = out / (hashlib.sha1(json.dumps(['vox3', teks, hashlib.sha1(f.read_bytes()).hexdigest(), gaya, u, SR, RAPI]).encode()).hexdigest()[:12] + '.wav')
+            if not p.exists(): tugas[p] = {'teks': teks, 'contoh': f, 'gaya': gaya, 'ulang': u, 'ke': p}
+    if tugas: tokoh(list(tugas.values()), out)
     for i, a in enumerate(N['adegan'], 1):
         b, jalan = {'mulai': t}, (a.get('gerak') or {}).get('lama', 0)
         if 'teks' in a:
             s = N['pemain'][a['siapa']].get('suara', {}); kata = pecah(a['teks']); ucap = kapital(' '.join(ucapkan(w) for w in pecah(a.get('ucap', a['teks']))))
             if a.get('rekaman'): p = out / f'rekaman_{i}.wav'; rekam(SINI / a['rekaman'], p, f'adegan {i}')
-            elif s.get('gemini'):
-                asli, gaya = ' '.join(a.get('ucap', a['teks']).split()), a.get('gaya', s.get('gaya', '')); p = out / (hashlib.sha1(json.dumps([MODEL, asli, s['gemini'], gaya, a.get('ulang', 0), SR, RAPI]).encode()).hexdigest()[:12] + '.wav')
-                if not p.exists(): buat_gemini(asli, s['gemini'], gaya, p)
+            elif i in vo: p = vo[i]
             else:
                 p = out / (hashlib.sha1(json.dumps([ucap, s, a.get('ulang', 0), SR, DERAU, RAPI, E_AKHIR, rubberband()], sort_keys=True).encode()).hexdigest()[:12] + '.wav')
                 if not p.exists(): buat(ucap, s, p, a.get('ulang', 0))
@@ -309,10 +309,8 @@ def uji():
     assert not validasi(dasar())
     for buruk in ({'ekspreshi': 'marah'}, {'kamera': 'jauh'}, {'sfx': 'boing'}, {'diam': '2'}, {'gerak': {'x': 5}}, {'gerak': {'x': 5, 'lama': 1}, 'kamera': 'dekat'}, {'siapa': 'z'}, {'fokus': 'z'}, {'lirik': 'kiri'}, {'teks': '😂'}, {'teks': 5}, {'rekaman': 'x.wav'}, {'lain': {'a': {'gerak': 1}}}, {'jeda': -1}, {'diam': 1}, {'ucap': '...'}, {'siapa': ['a']}, {'ulang': -1}): assert validasi(dasar(**buruk)), buruk
     n = dasar(); n['pemain']['a'] |= {'rupa': {'rambut': 'gondrong', 'baju': 'merah'}, 'suara': {'nadaa': 3}}; assert len(validasi(n)) == 3, validasi(n)
-    n = dasar(gaya='marah'); assert validasi(n); n['pemain']['a']['suara'] = {'gemini': 'Puck', 'gaya': 'datar'}; assert not validasi(n), validasi(n); n['pemain']['a']['suara']['nada'] = 2; assert validasi(n)
+    assert lisan('bu, harganya Rp50.000! wifi-nya 2 hari.') == 'Bu, harganya lima puluh ribu rupiah! Wifi-nya dua hari.', lisan('bu, harganya Rp50.000! wifi-nya 2 hari.')
+    n = dasar(gaya='marah'); assert validasi(n); n['pemain']['a']['suara'] = {'pakai': 'tidak-ada'}; assert 'tidak ada' in validasi(n)[0]; n['pemain']['a']['suara'] = {'pakai': 'suara.py', 'gaya': 'x'}; assert not validasi(n), validasi(n)
     print('uji lolos')
 
-if __name__ == '__main__':
-    if '--uji' in sys.argv: uji()
-    elif '--tiru' in sys.argv: tiru(*sys.argv[2:4]) if len(sys.argv) == 4 else sys.exit('pakai: python suara.py --tiru contoh.wav persetujuan.wav')
-    else: main()
+if __name__ == '__main__': uji() if '--uji' in sys.argv else main()

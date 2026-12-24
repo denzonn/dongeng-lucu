@@ -17,7 +17,7 @@
 Satu style, `sitkom-kartun-dialog`: karakter kepala besar berwajah datar, mulut bergerak mengikuti suara, kamera berganti antara lebar dan close-up, caption huruf kecil, dan tatapan kosong di punchline.
 
 - **Karakter siap pakai**: 8 gaya rambut dan penutup kepala, kumis, jenggot, kacamata, baju, 8 ekspresi, 9 pose, 4 benda.
-- **Suara**: mesin suara offline, suara Gemini dari Google AI Studio, atau rekaman Anda sendiri.
+- **Suara**: 12 suara tokoh siap pilih, tiruan dari sampel suara Anda, atau rekaman sendiri. Tanpa kunci API.
 - **Dua latar**: warung dan teras rumah.
 - **Pemeriksa bug**: build berhenti kalau ada caption kepanjangan, karakter terpotong atau bertumpuk, layar hitam, gambar beku, atau suara hilang.
 
@@ -36,7 +36,7 @@ cd dongeng-lucu
 python install.py
 ```
 
-Lalu **restart Claude Code**. Agen menyiapkan sisanya saat film pertama dibuat, termasuk mengunduh suara (±63 MB).
+Lalu **restart Claude Code**. Agen menyiapkan sisanya saat film pertama dibuat, termasuk mengunduh suara (±63 MB; suara tokoh ±14 GB, sebaiknya dengan kartu grafis NVIDIA).
 
 ## Pakai
 
@@ -55,7 +55,7 @@ Mau menulis sendiri? Salin [`demo/`](styles/sitkom-kartun-dialog/demo/), ubah `n
 Semua pilihan ada di [`demo/README.md`](styles/sitkom-kartun-dialog/demo/README.md).
 
 > [!IMPORTANT]
-> Suara mesin bawaan berlisensi **non-komersial** (CC BY-NC-SA 4.0). Untuk video bermonetisasi atau endorse, pakai rekaman sendiri dengan `"rekaman": "suara/nama.wav"` atau [suara Gemini](styles/sitkom-kartun-dialog/demo/README.md#suara-gemini-pilihan-online). Mulut dan caption mengikuti rekaman itu.
+> Suara tokoh boleh dipakai untuk video komersial. Suara dasar (Piper) berlisensi **non-komersial** (CC BY-NC-SA 4.0). Untuk video bermonetisasi atau endorse, pakai suara tokoh atau rekaman sendiri (`"rekaman": "rekaman/nama.wav"`). Mulut dan caption selalu mengikuti suaranya.
 
 ## Perbarui atau hapus
 
@@ -84,4 +84,4 @@ dongeng-lucu/
 
 ## Kredit
 
-Render dan alat suara: [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) oleh Lemomo. Huruf: Shantell Sans (OFL). Suara: Piper. Rinciannya di [`CREDITS.md`](styles/sitkom-kartun-dialog/demo/CREDITS.md). Gayanya terinspirasi genre kartun dialog pendek di media sosial; tokoh, cerita, dan gambarnya orisinal.
+Render dan alat suara: [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) oleh Lemomo. Huruf: Shantell Sans (OFL). Suara: VoxCPM2 dan Piper. Rinciannya di [`CREDITS.md`](styles/sitkom-kartun-dialog/demo/CREDITS.md). Gayanya terinspirasi genre kartun dialog pendek di media sosial; tokoh, cerita, dan gambarnya orisinal.

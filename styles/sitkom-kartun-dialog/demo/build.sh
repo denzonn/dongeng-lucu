@@ -36,6 +36,23 @@ if [ ! -f "$SITKOM_SUARA/siap" ] || [ ! -f "$SITKOM_SUARA/id.onnx" ] || [ ! -f "
   curl -fsSL "$U" -o "$SITKOM_SUARA/id.onnx"; curl -fsSL "$U.json" -o "$SITKOM_SUARA/id.onnx.json"; touch "$SITKOM_SUARA/siap"
 fi
 
+# sekali saja, hanya kalau naskah memakai suara tokoh ("pakai"): VoxCPM2, sekitar 14 GB
+VOX="$SITKOM_SUARA/vox"
+if grep -q '"pakai"' "$HERE/naskah.json" && [ ! -f "$VOX/siap" ]; then
+  TAHAP="memasang suara tokoh (perlu internet; aman diulang)"; mkdir -p "$VOX"; REV=7936080b41163874f38610f46f438e2c0757f9fd
+  if [ ! -f "$VOX/model/model.safetensors" ]; then
+    [ "$(df -Pk "$VOX" | awk 'NR==2{print int($4/1048576)}')" -ge 16 ] || henti "Suara tokoh butuh ruang kosong 16 GB di $SITKOM_SUARA. Kosongkan dulu, atau pindahkan foldernya ke drive lain lalu isi SITKOM_SUARA=/lokasi/baru"
+  fi
+  if command -v nvidia-smi >/dev/null 2>&1; then INDEKS="--extra-index-url https://download.pytorch.org/whl/cu128"; T=+cu128
+  else INDEKS=; T=; echo "Tidak ada kartu grafis NVIDIA: suara tokoh tetap bisa dibuat, tetapi jauh lebih lama."; fi
+  echo "Memasang suara tokoh di $VOX (sekali saja, sekitar 14 GB; bisa 10-30 menit)..."
+  "$(py "$VOX/venv")" -c '' >/dev/null 2>&1 || "$(py "$LIB/.venv")" -m venv --clear "$VOX/venv"
+  "$(py "$VOX/venv")" -m pip install -q --no-cache-dir --disable-pip-version-check "torch==2.8.0$T" "torchaudio==2.8.0$T" $INDEKS
+  "$(py "$VOX/venv")" -m pip install -q --no-cache-dir --disable-pip-version-check voxcpm==2.0.3
+  "$(py "$VOX/venv")" -c "import sys; from huggingface_hub import snapshot_download as d; d('openbmb/VoxCPM2', revision=sys.argv[1], local_dir=sys.argv[2])" "$REV" "$VOX/model"
+  "$(py "$VOX/venv")" -c 'import voxcpm' >/dev/null; touch "$VOX/siap"
+fi
+
 mkdir -p "$HERE/out"
 TAHAP="membaca naskah dan membuat suara";  "$(py "$SITKOM_SUARA/venv")" "$HERE/suara.py"
 TAHAP="memeriksa naskah dan tata letak";   node "$HERE/periksa.mjs"          # sebelum render, supaya cepat ketahuan

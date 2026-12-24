@@ -24,7 +24,7 @@ def missing(slug: str) -> list[str]:
     else:
         lines = f.read_text(encoding="utf-8").splitlines()
         out += [h for h in REQUIRED if h not in lines]
-    for n in ("naskah.json", "suara.py", "mix.py", "periksa.mjs", "build.sh", "index.html", "rig.js", "latar.js", "font/ShantellSans-Italic.ttf", "font/OFL.txt", "CREDITS.md", "README.md"):
+    for n in ("naskah.json", "suara.py", "vo.py", "suara/dengar.html", "suara/pemuda.mp3", "mix.py", "periksa.mjs", "build.sh", "index.html", "rig.js", "latar.js", "font/ShantellSans-Italic.ttf", "font/OFL.txt", "CREDITS.md", "README.md"):
         if not (d / "demo" / n).is_file():
             out.append(f"demo/{n}")
     try:
