@@ -1,5 +1,5 @@
 {
   "name": "dongeng-lucu",
-  "version": "0.1.0",
-  "description": "Style video bercerita (cerita rakyat dan episode lucu berseri) di atas lemo-opuscar, dibuat sepenuhnya dengan code."
+  "version": "0.2.0",
+  "description": "Video sitkom kartun dialog berbahasa Indonesia dari satu berkas naskah, dibuat sepenuhnya dengan code di atas lemo-opuscar."
 }

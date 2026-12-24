@@ -1,0 +1,12 @@
+{
+  "slug": "sitkom-kartun-dialog",
+  "en": "Cartoon Dialogue Sitcom",
+  "cn": "",
+  "based_on": "none",
+  "borrows": [],
+  "size": "1080x1920",
+  "library_version": "439b98a",
+  "created": "2026-12-24",
+  "line": "Big-headed flat cartoon people arguing deadpan about something ordinary: hard cuts between wide and close-up, swapped mouth shapes, lowercase brush captions, and a tiny-pupil stare on the punchline. Ships its own engine: write naskah.json, run build.sh.",
+  "line_cn": ""
+}

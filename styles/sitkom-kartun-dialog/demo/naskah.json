@@ -1,0 +1,33 @@
+{
+  "judul": "Password WiFi",
+  "tanda": "",
+  "latar": "warung",
+  "musik": true,
+  "pemain": {
+    "jono": { "x": 430, "hadap": 1, "suara": { "nada": -6, "badan": -2, "tempo": 1.05 },
+      "rupa": { "rambut": "acak", "warnaRambut": "#2b2622", "baju": "#5f8f7b" } },
+    "tini": { "x": 810, "hadap": -1, "lapis": "belakang", "suara": { "nada": 0.5, "badan": 0, "tempo": 1.0 },
+      "rupa": { "rambut": "kerudung", "warnaRambut": "#b9657d", "baju": "#7a5c8c", "lenganPanjang": true, "celana": "rok", "warnaCelana": "#5b4668", "celemek": "#e2c17c", "bulu": true, "kulit": "#eac5a4" } },
+    "pakrt": { "x": -220, "hadap": 1, "suara": { "nada": -8, "badan": -3, "tempo": 1.12 },
+      "rupa": { "wajah": "kotak", "rambut": "peci", "warnaRambut": "#3b3835", "kumis": "tebal", "alisTebal": true, "baju": "#8a5a34", "motif": "rgba(245,214,150,.6)", "celana": "panjang", "warnaCelana": "#3c4048", "alas": "sepatu", "kulit": "#d9a981", "keriput": true, "kantung": true } }
+  },
+  "adegan": [
+    { "siapa": "jono", "teks": "bu, password wifi-nya apa?", "kamera": "lebar", "ekspresi": "senyum", "pose": "pegang", "benda": "hp", "lain": { "tini": { "ekspresi": "sebal" } } },
+    { "siapa": "tini", "teks": "beli kopi dulu.", "kamera": "dekat" },
+    { "siapa": "jono", "teks": "oh iya. kopi satu, bu.", "kamera": "dekat", "ekspresi": "nyengir" },
+    { "siapa": "tini", "teks": "lima ribu.", "kamera": "lebar", "sfx": "koin", "lain": { "jono": { "pose": "sodor", "benda": "uang", "ekspresi": "senyum" } } },
+    { "siapa": "jono", "teks": "nah, sekarang password-nya apa?", "kamera": "dekat", "ekspresi": "senyum", "pose": "pegang", "benda": "kopi" },
+    { "siapa": "tini", "teks": "beli kopi dulu.", "kamera": "dekat" },
+    { "siapa": "jono", "teks": "loh, ini sudah saya beli, bu!", "kamera": "dekat", "ekspresi": "bingung" },
+    { "siapa": "tini", "teks": "iya. beli kopi dulu.", "kamera": "dekat", "ekspresi": "marah" },
+    { "siapa": "jono", "teks": "ya sudah, satu lagi!", "kamera": "lebar", "ekspresi": "marah", "pose": "sodor", "benda": "uang", "sfx": "koin" },
+    { "siapa": "tini", "teks": "itu password-nya, mas. beli kopi dulu.", "kamera": "dekat", "ekspresi": "sebal", "jeda": 0.35 },
+    { "siapa": "tini", "teks": "huruf kecil semua, tanpa spasi.", "kamera": "lebar", "lain": { "jono": { "pose": "turun", "benda": null, "ekspresi": "bingung" } } },
+    { "siapa": "jono", "diam": 1.3, "kamera": "dekat", "ekspresi": "kaget", "pose": "turun", "benda": null, "sfx": "kaget", "dorong": true },
+    { "siapa": "jono", "teks": "kok tidak bisa nyambung, bu?", "kamera": "lebar", "ekspresi": "bingung", "pose": "ketik", "benda": "hp" },
+    { "siapa": "tini", "teks": "oh. wifi-nya mati dari kemarin.", "kamera": "dekat", "ekspresi": "senyum", "jeda": 0.3 },
+    { "siapa": "pakrt", "teks": "bu, password wifi-nya apa?", "kamera": "lebar", "ekspresi": "senyum", "gerak": { "x": 150, "lama": 1.1 }, "lain": { "jono": { "ekspresi": "sebal", "pose": "turun", "benda": null } } },
+    { "siapa": "tini", "teks": "beli kopi dulu.", "kamera": "dekat", "ekspresi": "licik", "jeda": 0.35 },
+    { "siapa": "jono", "diam": 1.6, "kamera": "dekat", "ekspresi": "kaget", "lirik": [0, 0], "sfx": "kaget", "dorong": true }
+  ]
+}

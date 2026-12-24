@@ -34,7 +34,7 @@ def install(dest: Path, skills_dest: Path, force: bool = False) -> int:
             if (dest / src.name).exists() and not force:
                 skipped.append(src.name)
             else:
-                shutil.copytree(src, dest / src.name, dirs_exist_ok=True)
+                shutil.copytree(src, dest / src.name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("out", "film.mp4", "__pycache__"))
             if src.name not in have:
                 if not text.endswith("\n"):
                     text += "\n"

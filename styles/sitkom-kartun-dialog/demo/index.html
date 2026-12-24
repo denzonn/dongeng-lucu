@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Sitkom kartun</title>
+<style>@font-face{font-family:Komik;src:url(font/ShantellSans-Italic.ttf);font-weight:300 800}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><script type="module">
+import { gambarKarakter, KEPALA_Y, EKSPRESI, NAMA_POSE, NAMA_BENDA } from './rig.js';
+import { LATAR } from './latar.js';
+import { clamp, hash } from '/core/lib.js';
+const W = 1080, H = 1920, LANTAI = 1290, SKALA = .33, ZOOM = 2.75, KEPALA_LAYAR = 790, CAP_Y = 1400;
+const ambil = async f => { const r = await fetch(f); if (!r.ok) throw new Error(`${f} tidak ada: jalankan build.sh`); return r.json(); };
+const [N, J] = await Promise.all([ambil('naskah.json'), ambil('out/jadwal.json')]);
+const c = document.getElementById('c').getContext('2d');
+if (N.adegan.length !== J.adegan.length) throw new Error('jadwal.json tidak cocok dengan naskah.json: jalankan suara.py lagi');
+
+// ---------- keadaan pemain di awal tiap adegan (yang tidak disebut tetap seperti sebelumnya) ----------
+const kini = {}; for (const [n, p] of Object.entries(N.pemain)) kini[n] = { x: p.x, hadap: p.hadap ?? 1, ekspresi: 'netral', pose: 'turun', benda: null };
+let latar = N.latar, terakhir = null; const A = N.adegan.map((a, i) => {
+  latar = a.latar || latar; if (!LATAR[latar]) throw new Error(`adegan ${i + 1}: latar "${latar}" tidak dikenal`);
+  const ubah = (n, u) => { if (!kini[n]) throw new Error(`adegan ${i + 1}: pemain "${n}" tidak dikenal`); for (const k of ['x', 'hadap', 'ekspresi', 'pose', 'benda']) if (k in u) kini[n][k] = u[k];
+    if (!EKSPRESI[kini[n].ekspresi]) throw new Error(`adegan ${i + 1}: ekspresi "${kini[n].ekspresi}" tidak dikenal`); if (!NAMA_POSE.includes(kini[n].pose)) throw new Error(`adegan ${i + 1}: pose "${kini[n].pose}" tidak dikenal`);
+    if (kini[n].benda && !NAMA_BENDA.includes(kini[n].benda)) throw new Error(`adegan ${i + 1}: benda "${kini[n].benda}" tidak dikenal`); };
+  ubah(a.siapa, a); for (const [n, u] of Object.entries(a.lain || {})) ubah(n, u);
+  const dari = kini[a.siapa].x; if (a.gerak) kini[a.siapa].x = a.gerak.x;
+  const s = { ...a, ...J.adegan[i], latar, dari, orang: structuredClone(kini), lawan: a.kepada || (terakhir !== a.siapa ? terakhir : null) }; if (a.teks) terakhir = a.siapa; return s;
+});
+
+// ---------- latar: digambar sekali; close-up memakai latar yang sama, diperbesar dan diburamkan ----------
+const simpan = new Map();
+function kanvasLatar(nama, fokus) { const k = nama + fokus; if (simpan.has(k)) return simpan.get(k); const o = new OffscreenCanvas(W, H), g = o.getContext('2d'), m = new OffscreenCanvas(W, H), q = m.getContext('2d');
+  if (fokus != null) { q.translate(W / 2, KEPALA_LAYAR); q.scale(ZOOM, ZOOM); q.translate(-fokus, -(LANTAI + KEPALA_Y * SKALA)); } q.lineCap = q.lineJoin = 'round'; LATAR[nama].belakang(q);
+  g.drawImage(m, 0, 0); g.filter = fokus == null ? 'blur(1.1px)' : 'blur(13px)'; g.drawImage(m, 0, 0); g.filter = 'none'; simpan.set(k, o); return o; }
+
+// ---------- keadaan satu pemain pada waktu t ----------
+const kedip = (n, t) => { const z = Object.keys(N.pemain).indexOf(n) * 17 + 3, i = Math.floor(t / 2.7), m = i * 2.7 + .4 + hash(i, z) * 1.9; return t >= m && t < m + .13; };
+function orang(a, n, t) {
+  const p = N.pemain[n], o = a.orang[n], bicara = a.siapa === n && a.mulut && t >= a.ucap && t < a.ucap + a.lama, u = t - a.ucap;
+  let x = o.x, hadap = o.hadap, jalan = 0;
+  if (a.gerak && a.siapa === n) { const k = clamp((t - a.mulai) / a.gerak.lama, 0, 1); x = a.dari + (o.x - a.dari) * k; if (k < 1) { jalan = (t - a.mulai) * 1.9 + .01; hadap = Math.sign(o.x - a.dari) || hadap; } }
+  const m = bicara ? a.mulut[Math.min(a.mulut.length - 1, Math.floor(u * 10))] : null, buka = m && m !== 'M';
+  const lihat = n === a.siapa ? a.lawan : a.siapa; let lirik = [.55, 0];
+  if (n === a.siapa && a.lirik) lirik = a.lirik; else if (lihat && lihat !== n) lirik = [Math.sign((a.orang[lihat].x - x) * hadap) * .6, 0];
+  const f = Object.keys(N.pemain).indexOf(n) * 1.7, kaget = o.ekspresi === 'kaget';
+  return { x, y: LANTAI, skala: SKALA * (p.tinggi || 1), hadap, jalan, ekspresi: o.ekspresi, pose: o.pose, benda: o.benda, mulut: m, lirik, t, keringat: o.keringat,
+    kedip: !kaget && t - a.mulai > .4 && a.akhir - t > .15 && (kedip(n, t) || (bicara && u > .5 && Math.floor(u * 2.5) % 7 === 3)), goyang: Math.sin(t * 1.9 + f), napas: .006 * Math.sin(t * 2.3 + f),
+    naik: (buka ? -7 : 0) + 3 * Math.sin(t * 2.1 + f), miring: bicara ? .035 * Math.sin(u * 5.2) + .012 : .008 * Math.sin(t * 1.3 + f) + (kaget ? .03 : 0) };
+}
+const adeganPada = t => A.find(a => t < a.akhir) || A[A.length - 1];
+function kamera(a, t) { if (a.kamera !== 'dekat') return { z: 1, x: 0, y: 0, dekat: false }; const f = a.fokus || a.siapa, p = N.pemain[f], fx = a.orang[f].x + 14 * a.orang[f].hadap, fy = LANTAI + KEPALA_Y * SKALA * (p.tinggi || 1), z = ZOOM * (a.dorong ? 1 + .1 * clamp((t - a.mulai) / (a.akhir - a.mulai), 0, 1) : 1); return { z, x: W / 2 - fx * z, y: KEPALA_LAYAR - fy * z, dekat: true, fokus: a.orang[f].x, dorong: z / ZOOM }; }
+
+function caption(teks) { // huruf kecil, putih, garis hitam tebal, maksimal 2 baris seimbang
+  c.font = 'italic 800 74px Komik'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; const kata = teks.split(' '), lebar = s => c.measureText(s).width; let baris = [teks];
+  if (lebar(teks) > 560 && kata.length > 1) { let b = Infinity; for (let i = 1; i < kata.length; i++) { const d = [kata.slice(0, i).join(' '), kata.slice(i).join(' ')], m = Math.max(...d.map(lebar)); if (m < b) { b = m; baris = d; } } }
+  return baris.map((s, i) => ({ s, w: lebar(s), y: CAP_Y + (i - (baris.length - 1) / 2) * 78 }));
+}
+window.render = t => {
+  const a = adeganPada(t), k = kamera(a, t); c.setTransform(1, 0, 0, 1, 0, 0);
+  if (k.dekat) { c.save(); c.translate(W / 2, KEPALA_LAYAR); c.scale(k.dorong, k.dorong); c.translate(-W / 2, -KEPALA_LAYAR); c.drawImage(kanvasLatar(a.latar, k.fokus), 0, 0); c.restore(); } else c.drawImage(kanvasLatar(a.latar, null), 0, 0);
+  c.save(); c.translate(k.x, k.y); c.scale(k.z, k.z);
+  const semua = Object.keys(N.pemain).map(n => [n, orang(a, n, t)]).filter(([, s]) => s.x > -200 && s.x < W + 200), blk = n => N.pemain[n].lapis === 'belakang';
+  for (const [n, s] of semua) if (blk(n)) gambarKarakter(c, N.pemain[n].rupa, s, k.z);
+  c.lineCap = c.lineJoin = 'round'; LATAR[a.latar].depan(c);
+  for (const [n, s] of semua) if (!blk(n)) { if (!k.dekat) { c.fillStyle = 'rgba(40,28,20,.16)'; c.beginPath(); c.ellipse(s.x, LANTAI + 2, 92, 13, 0, 0, 7); c.fill(); } gambarKarakter(c, N.pemain[n].rupa, s, k.z); }
+  c.restore();
+  const cap = a.caption?.find(q => t >= q.t && t < q.akhir);
+  if (cap) for (const b of caption(cap.teks)) { c.lineWidth = 20; c.strokeStyle = '#0b0b0b'; c.strokeText(b.s, W / 2, b.y); c.fillStyle = '#fff'; c.fillText(b.s, W / 2, b.y); }
+  if (N.tanda) { c.save(); c.lineJoin = 'round'; c.globalAlpha = .62; c.font = 'italic 800 46px Komik'; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.lineWidth = 11; c.strokeStyle = '#444'; c.strokeText(N.tanda, 1000, 190); c.fillStyle = '#fff'; c.fillText(N.tanda, 1000, 190); c.restore(); }
+};
+// ---------- dipakai periksa.mjs ----------
+window.PERIKSA = () => { const s = [], no = a => `adegan ${A.indexOf(a) + 1}`;
+  for (const a of A) { const dur = a.akhir - a.mulai, tampak = Object.keys(a.orang).map(n => [n, orang(a, n, a.akhir - .02)]).filter(([, o]) => o.x > -200 && o.x < W + 200);
+    if (dur > 6.5) s.push(`${no(a)}: ${dur.toFixed(1)} detik tanpa potong; pecah jadi dua adegan`); if (dur < .4) s.push(`${no(a)}: terlalu singkat (${dur.toFixed(2)} detik)`);
+    if (a.teks && !a.caption?.length) s.push(`${no(a)}: ada teks tapi tidak ada caption`);
+    for (const q of a.caption || []) { for (const b of caption(q.teks)) if (b.w > 900) s.push(`${no(a)}: caption "${b.s}" terlalu lebar (${Math.round(b.w)} px)`); if (q.akhir - q.t < .3) s.push(`${no(a)}: caption "${q.teks}" hanya ${(q.akhir - q.t).toFixed(2)} detik`); if (/[^\p{L}\p{N} ?-]/u.test(q.teks)) s.push(`${no(a)}: caption "${q.teks}" berisi tanda baca`); }
+    if (a.kamera !== 'dekat') { for (const [n, o] of tampak) if (o.x < 140 || o.x > W - 140) s.push(`${no(a)}: ${n} terpotong tepi layar (x=${o.x})`); if (a.teks && !tampak.some(([n]) => n === a.siapa)) s.push(`${no(a)}: ${a.siapa} bicara tapi tidak ada di layar`); }
+    tampak.sort((p, q) => p[1].x - q[1].x).forEach(([n, o], i, z) => { if (i && o.x - z[i - 1][1].x < 250) s.push(`${no(a)}: ${z[i - 1][0]} dan ${n} bertumpuk (jarak ${Math.round(o.x - z[i - 1][1].x)}, minimal 250)`); }); }
+  const w = A.filter(a => a.kamera !== 'dekat').length; if (A.length > 5 && (w < 2 || w > A.length * .75)) s.push(`kamera kurang variasi: ${w} lebar dari ${A.length} adegan`);
+  return { salah: s, potong: A.map(a => a.mulai), dur: J.dur }; };
+window.TEXTS = t => { const a = adeganPada(t), q = a.caption?.find(q => t >= q.t && t < q.akhir); return q ? caption(q.teks).map(b => ({ text: b.s, x: W / 2 - b.w / 2, y: b.y - 60, w: b.w, h: 78 })) : []; };
+window.DUR = J.dur; await document.fonts.load('italic 800 74px Komik'); await document.fonts.ready; window.render(0); window.READY = true;
+</script></body></html>
