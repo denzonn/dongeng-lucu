@@ -53,7 +53,7 @@ Suara dialog di depan, petikan ringan jauh di belakang, dan satu efek kecil untu
 
 ## 10. Engine
 
-`demo/`: `naskah.json` (cerita) → `suara.py` (Piper offline, jadwal, bentuk mulut) → `index.html` + `rig.js` + `latar.js` (gambar) → `mix.py` → `periksa.mjs` (pemeriksa bug). Semua kunci naskah dijelaskan di `demo/README.md`. 30 fps, tanpa grain, −14 LUFS.
+`demo/`: `naskah.json` (cerita) → `suara.py` (Piper offline atau Gemini, jadwal, bentuk mulut) → `index.html` + `rig.js` + `latar.js` (gambar) → `mix.py` → `periksa.mjs` (pemeriksa bug). Semua kunci naskah dijelaskan di `demo/README.md`. 30 fps, tanpa grain, −14 LUFS.
 
 ## 11. Variation space
 

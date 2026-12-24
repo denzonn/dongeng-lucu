@@ -39,11 +39,25 @@ Tiap `adegan` = satu potongan kamera:
 | `kepada`, `fokus` | siapa yang diajak bicara; siapa yang disorot close-up (bawaan: yang bicara) |
 | `ucap` | ejaan khusus untuk mesin suara |
 | `ulang` | angka 1, 2, 3… = minta pengucapan lain untuk kalimat yang kurang jelas |
+| `gaya` | cara bicara untuk pemain bersuara Gemini, misalnya `"berbisik panik"`; mengganti `gaya` pemain di adegan ini |
 | `rekaman` | file suara sendiri, misalnya `"suara/jono1.wav"`; mulut dan caption mengikuti rekaman. `teks` tetap diisi |
 
 Angka ditulis biasa: `Rp50.000`, `3,5 kilo`, `50%`, `jam 07.30`, `2-3 hari`, `17/8/2026`, nomor telepon; singkatan umum (kg, dll) juga. Beri titik sebelum harga (`kopinya satu. Rp5.000`) supaya ada jeda. Hindari "wa" dan "hp" di kalimat kunci; mesin suara sulit mengucapkannya.
 
 Ekspresi, pose, benda, dan posisi **terbawa** ke adegan berikutnya sampai diubah. Di close-up hanya yang disorot yang terlihat, ditambah tangan yang `sodor` dari seberang meja. Pemain di belakang meja warung: x 700–860, dan pakai pose `sodor` untuk menunjukkan barang.
+
+## Suara Gemini (pilihan, online)
+
+Lebih hidup daripada suara bawaan, tetapi butuh internet dan kunci API Google.
+
+1. Buat kunci di <https://aistudio.google.com/apikey>, lalu simpan sebagai teks di `~/.sitkom-suara/gemini.key` (atau isi variabel `GEMINI_API_KEY`). Jangan taruh di folder film atau repo.
+2. Di naskah, beri pemain `"suara": { "gemini": "Puck", "gaya": "santai, wajah datar" }`. `nada`, `badan`, dan `tempo` tidak berlaku di sini. Pemain lain boleh tetap memakai suara bawaan.
+
+Nama suara: Zephyr, Puck, Charon, Kore, Fenrir, Leda, Orus, Aoede, Callirrhoe, Autonoe, Enceladus, Iapetus, Umbriel, Algieba, Despina, Erinome, Algenib, Rasalgethi, Laomedeia, Achernar, Alnilam, Schedar, Gacrux, Pulcherrima, Achird, Zubenelgenubi, Vindemiatrix, Sadachbia, Sadaltager, Sulafat. Dengarkan contohnya di <https://aistudio.google.com/generate-speech>. Kalimat yang sudah jadi disimpan di `out/suara`, jadi build ulang tidak memakai jatah lagi; `ulang` meminta pengucapan baru.
+
+**Meniru suara sendiri** (perlu akun Gemini berbayar): rekam contoh bicara 10–30 detik, lalu orang yang sama merekam kalimat "Saya pemilik suara ini dan saya menyetujui Google menggunakan suara ini untuk membuat model suara sintetis." Jalankan `python suara.py --tiru contoh.wav persetujuan.wav` dengan Python di `~/.sitkom-suara/venv`, lalu tulis id yang muncul di `"gemini"`. Hanya untuk suara orang dewasa yang setuju.
+
+Di akun gratis, Google boleh memakai teks yang dikirim untuk mengembangkan produknya. Baca [ketentuannya](https://ai.google.dev/gemini-api/terms) sebelum memakai suaranya untuk video komersial.
 
 ## Batas yang diperiksa build
 

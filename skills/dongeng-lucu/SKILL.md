@@ -14,7 +14,7 @@ Satu style: `sitkom-kartun-dialog`. Mesinnya sudah jadi; tugas Anda menulis **na
 
 ## 2. Alur
 
-1. Tanya paling banyak SEKALI, hanya yang belum disebut: ceritanya tentang apa, nama channel untuk pojok layar (boleh kosong), dan suara mesin atau rekaman sendiri. Kalau pengguna bilang "terserah", langsung kerjakan.
+1. Tanya paling banyak SEKALI, hanya yang belum disebut: ceritanya tentang apa, nama channel untuk pojok layar (boleh kosong), dan suaranya: mesin bawaan, Gemini (perlu kunci API), atau rekaman sendiri. Kalau pengguna bilang "terserah", langsung kerjakan.
 2. Baca `STYLE.md` (terutama bagian 8, 9, 12) dan `demo/README.md` (semua kunci naskah).
 3. Salin `demo/` ke folder film baru di tempat kerja pengguna. Jangan mengubah demo aslinya dan jangan memakai ulang ceritanya, tokohnya, atau urutan adegannya.
 4. Tulis `naskah.json`: 10–18 adegan, 20–45 detik, 2–3 pemain, kalimat pendek. `demo/naskah.json` menunjukkan bentuknya; pakai hanya kunci dan pilihan yang ada di `demo/README.md`, karena yang lain ditolak. Baca ulang keras-keras: kalau baris terakhir tidak lucu tanpa gambar, tulis ulang.
@@ -34,7 +34,8 @@ Perbaiki, build ulang, lalu laporkan lokasi `film.mp4` dan apa yang belum pasti.
 
 ## 4. Yang wajib disampaikan ke pengguna
 
-- Suara mesin bawaan **tidak boleh dipakai untuk video komersial atau bermonetisasi** (CC BY-NC-SA). Untuk itu, pakai rekaman sendiri lewat `"rekaman"`.
+- Suara mesin bawaan **tidak boleh dipakai untuk video komersial atau bermonetisasi** (CC BY-NC-SA). Untuk itu, pakai rekaman sendiri lewat `"rekaman"` atau suara Gemini (bagian "Suara Gemini" di `demo/README.md`).
+- Kunci API Gemini disimpan pengguna sendiri di `~/.sitkom-suara/gemini.key`. Jangan minta kunci itu ditempel di chat, dan jangan menulisnya ke folder film. Suara orang hanya ditiru kalau orang itu setuju.
 - Tokoh, nama, watermark, dan naskah channel lain tidak ditiru; gayanya saja.
 
 ## 5. Nada

@@ -4,3 +4,4 @@ films/
 __pycache__/
 *.mp4
 styles/*/demo/out/
+*.key

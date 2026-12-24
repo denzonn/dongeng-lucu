@@ -17,7 +17,7 @@
 Satu style, `sitkom-kartun-dialog`: karakter kepala besar berwajah datar, mulut bergerak mengikuti suara, kamera berganti antara lebar dan close-up, caption huruf kecil, dan tatapan kosong di punchline.
 
 - **Karakter siap pakai**: 8 gaya rambut dan penutup kepala, kumis, jenggot, kacamata, baju, 8 ekspresi, 9 pose, 4 benda.
-- **Suara**: mesin suara offline, atau rekaman Anda sendiri.
+- **Suara**: mesin suara offline, suara Gemini dari Google AI Studio, atau rekaman Anda sendiri.
 - **Dua latar**: warung dan teras rumah.
 - **Pemeriksa bug**: build berhenti kalau ada caption kepanjangan, karakter terpotong atau bertumpuk, layar hitam, gambar beku, atau suara hilang.
 
@@ -55,7 +55,7 @@ Mau menulis sendiri? Salin [`demo/`](styles/sitkom-kartun-dialog/demo/), ubah `n
 Semua pilihan ada di [`demo/README.md`](styles/sitkom-kartun-dialog/demo/README.md).
 
 > [!IMPORTANT]
-> Suara mesin bawaan berlisensi **non-komersial** (CC BY-NC-SA 4.0). Untuk video bermonetisasi atau endorse, pakai rekaman sendiri dengan `"rekaman": "suara/nama.wav"`. Mulut dan caption mengikuti rekaman itu.
+> Suara mesin bawaan berlisensi **non-komersial** (CC BY-NC-SA 4.0). Untuk video bermonetisasi atau endorse, pakai rekaman sendiri dengan `"rekaman": "suara/nama.wav"` atau [suara Gemini](styles/sitkom-kartun-dialog/demo/README.md#suara-gemini-pilihan-online). Mulut dan caption mengikuti rekaman itu.
 
 ## Perbarui atau hapus
 
